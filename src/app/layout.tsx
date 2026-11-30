@@ -16,7 +16,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "慾望寄物所 | Costing Lab", template: "%s | Costing Lab" },
+  title: { default: "欲望寄物所 | Costing Lab", template: "%s | Costing Lab" },
   description: "想買什麼，先寄放在這裡。AI 櫃台陪你聊聊，從四個面向判定值不值得買。",
 };
 

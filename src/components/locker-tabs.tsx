@@ -15,7 +15,7 @@ export function LockerPageHeader({ title, en, desc }: { title: string; en: strin
       <div>
         <nav aria-label="麵包屑" className="font-display text-[11px] tracking-[0.25em] text-muted">
           <Link href="/locker" className="hover:text-paper">
-            慾望寄物所
+            欲望寄物所
           </Link>
           <span className="mx-2">/</span>
           <span className="text-paper">{title}</span>

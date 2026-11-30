@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { LockerPageHeader } from "@/components/locker-tabs";
 import { DimBars, PriceEquivalents, RadarChart, ValueStats } from "@/components/charts";
 import { CooldownPanel } from "@/components/cooldown-panel";
-import { CounterDesk } from "@/components/counter-desk";
+import { CounterDesk, CounterStrip } from "@/components/counter-desk";
 import { DIM_ICON } from "@/components/illustrations";
 import { Interview, type Turn } from "@/components/interview";
 import { PhotoPicker } from "@/components/photo-picker";
@@ -185,8 +185,15 @@ export function DesireLocker() {
         desc="寫下想買的東西，櫃台會跟你聊幾句，再給你一張寄物所判定。"
       />
 
+      {/* 櫃台入口：手機／平板放在表單上方的精簡列，桌機放在表單右側 */}
+      <div id="counter" className="scroll-mt-20">
+        <div className="mt-8 lg:hidden">
+          <CounterStrip settings={settings} onOpen={() => openSettings()} />
+        </div>
+      </div>
+
       {/* ── 寄物單 + 櫃台 ── */}
-      <section aria-labelledby="checkin-title" className="relative mt-16 border-t border-line">
+      <section aria-labelledby="checkin-title" className="relative mt-14 border-t border-line lg:mt-16">
         <TabLabel id="checkin-title">寄物單 · Check-in</TabLabel>
 
         <div className="grid border-b border-line lg:grid-cols-[2fr_1fr]">
@@ -281,7 +288,7 @@ export function DesireLocker() {
           </form>
 
           {/* 右側：櫃台 */}
-          <aside id="counter" className="scroll-mt-20 border-t border-line lg:border-t-0">
+          <aside className="hidden lg:block">
             <CounterDesk settings={settings} onOpen={() => openSettings()} />
           </aside>
         </div>

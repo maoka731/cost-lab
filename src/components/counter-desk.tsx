@@ -140,3 +140,53 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
     </div>
   );
 }
+
+/* 手機／平板用的精簡櫃台列：放在寄物單表單上方，只佔一行 */
+export function CounterStrip({ settings, onOpen }: { settings: OpenAISettings; onOpen: () => void }) {
+  const hasKey = settings.apiKey.length > 0;
+  const model = MODELS.find((m) => m.id === settings.model) ?? MODELS[0];
+
+  return (
+    <div
+      className={`flex items-center gap-3 border px-3 py-3 sm:gap-4 sm:px-4 ${
+        hasKey ? "border-line" : "border-accent bg-accent/10"
+      }`}
+    >
+      <span
+        aria-hidden
+        className={`grid size-9 shrink-0 place-items-center rounded-full border ${hasKey ? "border-line" : "border-accent"}`}
+      >
+        <svg viewBox="0 0 24 24" className="size-4">
+          <g fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="8" cy="15" r="4" />
+            <path d="m10.85 12.15 8.65-8.65M18 5l2 2M15 8l2 2" />
+          </g>
+        </svg>
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="font-display text-xs tracking-[0.2em]">
+          櫃台 <span className="text-muted">· Counter</span>
+        </p>
+        <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-muted">
+          {hasKey ? (
+            <>
+              <span className="text-paper">已放上鑰匙 ✓</span> · {model.label}
+              {settings.monthlyBudget ? ` · 零用錢 NT$ ${nt.format(settings.monthlyBudget)}` : ""}
+            </>
+          ) : (
+            "第一次使用？先放上你的 OpenAI 鑰匙"
+          )}
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={onOpen}
+        className={`shrink-0 px-3 py-2 font-display text-xs tracking-[0.15em] whitespace-nowrap transition-colors ${
+          hasKey ? "border border-line hover:border-paper" : "bg-accent text-paper hover:bg-accent/85"
+        }`}
+      >
+        {hasKey ? "設定" : "放上鑰匙"}
+      </button>
+    </div>
+  );
+}

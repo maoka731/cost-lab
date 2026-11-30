@@ -27,7 +27,7 @@ export function LockerLanding() {
         <div>
           <p className="font-display text-xs tracking-[0.3em] text-muted uppercase">Desire Locker</p>
           <h1 className="dash mt-4 font-display text-5xl leading-tight font-medium tracking-wide sm:text-6xl">
-            慾望寄物所
+            欲望寄物所
             <span className="mt-2 block text-2xl tracking-[0.08em] text-paper/85 uppercase sm:text-4xl">
               Leave it here. Decide later.
             </span>

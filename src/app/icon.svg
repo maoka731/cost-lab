@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- 慾望寄物所：一格寄物櫃（號碼牌、通風口、鑰匙孔）+ 紅色 WANT 吊牌 -->
+  <!-- 欲望寄物所：一格寄物櫃（號碼牌、通風口、鑰匙孔）+ 紅色 WANT 吊牌 -->
   <rect width="64" height="64" rx="12" fill="#2a2a2c"/>
   <!-- 櫃門 -->
   <rect x="9" y="12" width="46" height="34" fill="none" stroke="#f4f2ee" stroke-width="4"/>

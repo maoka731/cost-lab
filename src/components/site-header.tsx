@@ -46,7 +46,7 @@ export function SiteHeader() {
           C/L
         </Link>
 
-        {/* 慾望寄物所：下拉選單 */}
+        {/* 欲望寄物所：下拉選單 */}
         <div ref={wrapRef} className="relative flex items-stretch sm:static md:relative">
           <button
             type="button"
@@ -57,7 +57,7 @@ export function SiteHeader() {
               inLocker ? "text-paper" : "text-muted hover:text-paper"
             }`}
           >
-            <span className={inLocker ? "underline decoration-accent decoration-2 underline-offset-[6px]" : ""}>慾望寄物所</span>
+            <span className={inLocker ? "underline decoration-accent decoration-2 underline-offset-[6px]" : ""}>欲望寄物所</span>
             <svg
               aria-hidden
               viewBox="0 0 24 24"
@@ -70,7 +70,7 @@ export function SiteHeader() {
           {open && (
             <nav
               id="locker-menu"
-              aria-label="慾望寄物所"
+              aria-label="欲望寄物所"
               className="rise fixed inset-x-0 top-16 z-50 border-y border-line bg-ink-deep shadow-2xl md:absolute md:top-full md:right-auto md:left-0 md:mt-px md:w-[340px] md:border"
             >
               <ul className="divide-y divide-line">
