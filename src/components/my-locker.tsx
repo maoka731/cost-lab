@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { MonthlyBars, SPEND_META } from "@/components/charts";
 import { IconBag } from "@/components/illustrations";
@@ -147,7 +148,13 @@ function LockerContent({ tickets, budget }: { tickets: Ticket[]; budget: number 
                 </p>
               </>
             ) : (
-              <p className="mt-2 text-xs leading-relaxed text-muted">在櫃台設定每月規劃零用錢，就能看到用了多少。</p>
+              <p className="mt-2 text-xs leading-relaxed text-muted">
+                在
+                <Link href="/locker/check-in#counter" className="mx-1 text-paper underline underline-offset-4">
+                  櫃台
+                </Link>
+                設定每月規劃零用錢，就能看到用了多少。
+              </p>
             )}
           </div>
 
@@ -183,7 +190,7 @@ function LockerHeader({ children }: { children?: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-3 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
       <h2 id="my-locker-title" className="font-display text-sm tracking-[0.25em] uppercase">
-        我的寄物櫃 <span className="text-muted">· My locker</span>
+        消費統計 <span className="text-muted">· Dashboard</span>
       </h2>
       {children}
     </div>

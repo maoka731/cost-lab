@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 慾望寄物所：一格寄物櫃（號碼牌、通風口、鑰匙孔）+ 紅色 WANT 吊牌 -->
+  <rect width="64" height="64" rx="12" fill="#2a2a2c"/>
+  <!-- 櫃門 -->
+  <rect x="9" y="12" width="46" height="34" fill="none" stroke="#f4f2ee" stroke-width="4"/>
+  <!-- 號碼牌 -->
+  <rect x="15" y="18" width="11" height="7" fill="#f4f2ee"/>
+  <!-- 通風口 -->
+  <path d="M33 19h15M33 24h15" stroke="#f4f2ee" stroke-width="2.5" opacity="0.55"/>
+  <!-- 鑰匙孔 -->
+  <circle cx="44" cy="33" r="3.2" fill="#f4f2ee"/>
+  <!-- 吊繩 -->
+  <path d="M44 36l4 10" stroke="#f4f2ee" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 紅色吊牌 -->
+  <g transform="rotate(-18 49 53)">
+    <rect x="38" y="46" width="22" height="13" rx="2" fill="#e2483d"/>
+    <circle cx="42.5" cy="52.5" r="1.8" fill="#2a2a2c"/>
+  </g>
+</svg>

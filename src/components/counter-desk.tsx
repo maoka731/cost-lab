@@ -89,15 +89,17 @@ export function CounterDesk({ settings, onOpen }: { settings: OpenAISettings; on
       </div>
       <h2 className="mt-1 font-display text-lg tracking-[0.15em]">櫃台</h2>
 
+      <div className="md:grid md:grid-cols-2 md:items-center md:gap-10 lg:block">
       <button
         type="button"
         onClick={onOpen}
-        className="mt-4 text-paper/90 transition-colors hover:text-paper"
+        className="mt-4 block w-full max-w-sm text-paper/90 transition-colors hover:text-paper max-md:mx-auto"
         aria-label="打開櫃台設定"
       >
         <CounterIllustration hasKey={hasKey} hasBudget={settings.monthlyBudget !== null} />
       </button>
 
+      <div className="flex flex-col">
       <dl className="mt-5 divide-y divide-line border-y border-line text-xs">
         <Row label="鑰匙（API Key）">
           {hasKey ? (
@@ -124,6 +126,8 @@ export function CounterDesk({ settings, onOpen }: { settings: OpenAISettings; on
       >
         {hasKey ? "調整櫃台設定" : "到櫃台放上鑰匙"} →
       </button>
+      </div>
+      </div>
     </div>
   );
 }

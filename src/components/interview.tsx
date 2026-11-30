@@ -219,7 +219,7 @@ export function Interview({
       </div>
 
       {/* 櫃台上的商品（桌機固定在畫面上） */}
-      <aside className="border border-line lg:sticky lg:top-6">
+      <aside className="border border-line lg:sticky lg:top-24">
         <div className="relative grid aspect-[4/3] place-items-center overflow-hidden border-b border-line text-muted">
           {product.photo ? (
                         <>

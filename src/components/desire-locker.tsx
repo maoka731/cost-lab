@@ -1,17 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
+import { LockerPageHeader } from "@/components/locker-tabs";
 import { DimBars, PriceEquivalents, RadarChart, ValueStats } from "@/components/charts";
 import { CooldownPanel } from "@/components/cooldown-panel";
 import { CounterDesk } from "@/components/counter-desk";
-import { DIM_ICON, LockerWall } from "@/components/illustrations";
+import { DIM_ICON } from "@/components/illustrations";
 import { Interview, type Turn } from "@/components/interview";
-import { MyLocker } from "@/components/my-locker";
 import { PhotoPicker } from "@/components/photo-picker";
-import { RingBadge } from "@/components/ring-badge";
 import { OutlineWord, Reveal } from "@/components/scroll-fx";
 import { SettingsDrawer } from "@/components/settings-drawer";
-import { SiteHeader } from "@/components/site-header";
 import type { TicketFaceData } from "@/components/ticket-card";
 import { TicketReveal } from "@/components/ticket-reveal";
 import { createTicket } from "@/lib/tickets";
@@ -19,7 +18,6 @@ import { useOpenAISettings } from "@/lib/use-openai-settings";
 import {
   ADVICE_LABEL,
   DIM_LABEL,
-  DIM_ORDER,
   JUDGEMENTS,
   KEY_HEADER,
   type Advice,
@@ -61,7 +59,6 @@ export function DesireLocker() {
   const [revealOpen, setRevealOpen] = useState(false);
   const [ticketSaved, setTicketSaved] = useState(false);
 
-  const lockerRef = useRef<HTMLDivElement>(null);
   const interviewRef = useRef<HTMLElement>(null);
   const resultRef = useRef<HTMLElement>(null);
 
@@ -178,60 +175,18 @@ export function DesireLocker() {
     });
     setTicketSaved(true);
     setRevealOpen(false);
-    setTimeout(() => lockerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 200);
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-8 sm:py-10">
-      <SiteHeader current="locker" />
+    <div className="mx-auto w-full max-w-6xl px-4 sm:px-8">
+      <LockerPageHeader
+        title="寄物單"
+        en="Check-in"
+        desc="寫下想買的東西，櫃台會跟你聊幾句，再給你一張寄物所判定。"
+      />
 
-      {/* ── 01 主視覺 ── */}
-      <section className="relative grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.15fr_1fr]">
-        <div>
-          <p className="font-display text-xs tracking-[0.3em] text-muted uppercase">Desire Locker</p>
-          <h1 className="dash mt-4 font-display text-4xl leading-tight font-medium tracking-wide sm:text-6xl">
-            慾望寄物所
-            <span className="mt-2 block text-2xl tracking-[0.08em] text-paper/85 uppercase sm:text-4xl">
-              Leave it here. Decide later.
-            </span>
-          </h1>
-          <p className="mt-6 max-w-xl text-sm leading-7 text-muted">
-            想買什麼，先寄放在這裡。寫下商品、價格和理由，櫃台會跟你聊幾句，再從四個面向給你一張寄物所判定。
-          </p>
-          <ol className="mt-8 grid max-w-lg grid-cols-3 border-y border-line text-center">
-            {["寄放", "對話", "判定"].map((step, i) => (
-              <li key={step} className={`py-3 ${i < 2 ? "border-r border-line" : ""}`}>
-                <span className="block font-display text-[10px] tracking-[0.3em] text-muted">0{i + 1}</span>
-                <span className="font-display text-sm tracking-[0.2em]">{step}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div className="relative mx-auto w-full max-w-xs sm:max-w-sm lg:max-w-md">
-          <LockerWall className="block w-full text-paper" />
-          {/* 冷靜 24 小時的旋轉章，壓在寄物櫃左下角 */}
-          <div className="absolute bottom-[6%] -left-3 w-24 rounded-full bg-ink ring-8 ring-ink sm:-left-12 sm:w-36">
-            <RingBadge text="Think twice · Buy once · " spin className="w-full">
-              <div>
-                <p className="font-display text-[7px] tracking-[0.25em] text-muted uppercase sm:text-[9px]">Cool down</p>
-                <p className="font-display text-xl font-medium sm:text-3xl">24H</p>
-                <span aria-hidden className="mx-auto mt-1 block h-0.5 w-4 bg-paper sm:mt-1.5" />
-              </div>
-            </RingBadge>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 02 四個面向 ── */}
-      <DimIntro />
-
-      {/* ── 03 我的寄物櫃 ── */}
-      <div ref={lockerRef} className="scroll-mt-6">
-        <MyLocker budget={settings.monthlyBudget} />
-      </div>
-
-      {/* ── 04 寄物單 + 櫃台 ── */}
-      <section aria-labelledby="checkin-title" className="relative mt-20 border-t border-line">
+      {/* ── 寄物單 + 櫃台 ── */}
+      <section aria-labelledby="checkin-title" className="relative mt-16 border-t border-line">
         <TabLabel id="checkin-title">寄物單 · Check-in</TabLabel>
 
         <div className="grid border-b border-line lg:grid-cols-[2fr_1fr]">
@@ -326,18 +281,18 @@ export function DesireLocker() {
           </form>
 
           {/* 右側：櫃台 */}
-          <aside className="border-t border-line lg:border-t-0">
+          <aside id="counter" className="scroll-mt-20 border-t border-line lg:border-t-0">
             <CounterDesk settings={settings} onOpen={() => openSettings()} />
           </aside>
         </div>
       </section>
 
-      {/* ── 05 諮詢室 ── */}
+      {/* ── 諮詢室 ── */}
       {phase !== "form" && (
         <section
           ref={interviewRef}
           aria-labelledby="interview-title"
-          className="relative mt-24 scroll-mt-6 overflow-clip pt-10"
+          className="relative mt-24 scroll-mt-20 overflow-clip pt-10"
         >
           <OutlineWord text="Interview" speed={0.3} className="-top-4" />
           <SectionHeading
@@ -363,12 +318,12 @@ export function DesireLocker() {
         </section>
       )}
 
-      {/* ── 06 寄物所判定 ── */}
+      {/* ── 寄物所判定 ── */}
       {judgement && (
         <section
           ref={resultRef}
           aria-labelledby="verdict-title"
-          className="relative mt-28 scroll-mt-6 overflow-clip pt-10"
+          className="relative mt-28 scroll-mt-20 overflow-clip pt-10"
         >
           <JudgementView
             judgement={judgement}
@@ -378,16 +333,11 @@ export function DesireLocker() {
             budget={settings.monthlyBudget}
             ticketSaved={ticketSaved}
             onCreateTicket={() => setRevealOpen(true)}
-            onViewLocker={() => lockerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
             onOpenSettings={() => openSettings()}
           />
         </section>
       )}
 
-      <footer className="mt-20 flex flex-col gap-2 border-t border-line pt-4 font-display text-[11px] tracking-[0.2em] text-muted uppercase sm:flex-row sm:justify-between">
-        <span>Costing Lab · 慾望寄物所</span>
-        <span>BYOK · Analysis by OpenAI</span>
-      </footer>
 
       <SettingsDrawer
         open={settingsOpen}
@@ -470,44 +420,6 @@ function SectionHeading({
   );
 }
 
-/* 四個面向介紹 */
-function DimIntro() {
-  return (
-    <section aria-labelledby="dims-title" className="relative overflow-x-clip pt-6 pb-20">
-      <Reveal className="text-center">
-        <p className="font-display text-xs tracking-[0.3em] text-muted uppercase">How we judge</p>
-        <h2 id="dims-title" className="mt-3 font-display text-3xl font-medium tracking-wide sm:text-5xl">
-          寄物所會從四個面向判定
-        </h2>
-      </Reveal>
-      <ul className="mt-12 grid border-y border-line sm:grid-cols-2 lg:grid-cols-4">
-        {DIM_ORDER.map((d, i) => {
-          const Icon = DIM_ICON[d];
-          return (
-            <li
-              key={d}
-              className={`border-line ${i < 3 ? "border-b" : ""} ${i >= 2 ? "sm:border-b-0" : ""} ${
-                i % 2 === 0 ? "sm:border-r" : ""
-              } ${i === 1 ? "lg:border-r" : ""} lg:border-b-0`}
-            >
-              <Reveal delay={i * 120} className="flex items-center gap-5 px-6 py-8 sm:flex-col sm:text-center">
-                <span className="grid size-16 shrink-0 place-items-center rounded-full border border-line">
-                  <Icon className="size-7" />
-                </span>
-                <div>
-                  <p className="font-display text-[11px] tracking-[0.3em] text-muted">{DIM_LABEL[d].en}</p>
-                  <p className="mt-1 font-display text-lg tracking-wide">{DIM_LABEL[d].zh}</p>
-                  <p className="mt-1 text-xs text-muted">{DIM_LABEL[d].desc}</p>
-                </div>
-              </Reveal>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
 /* 判定結果：左側雷達圖固定，右側內容隨捲動進場 */
 function JudgementView({
   judgement,
@@ -517,7 +429,6 @@ function JudgementView({
   budget,
   ticketSaved,
   onCreateTicket,
-  onViewLocker,
   onOpenSettings,
 }: {
   judgement: Judgement;
@@ -527,7 +438,6 @@ function JudgementView({
   budget: number | null;
   ticketSaved: boolean;
   onCreateTicket: () => void;
-  onViewLocker: () => void;
   onOpenSettings: () => void;
 }) {
   const meta = JUDGEMENTS[judgement.type];
@@ -559,7 +469,7 @@ function JudgementView({
 
       {/* 內容 */}
       <div className="relative mt-16 grid items-start gap-8 lg:grid-cols-[5fr_7fr]">
-        <aside className="border border-line bg-ink-deep p-6 lg:sticky lg:top-6">
+        <aside className="border border-line bg-ink-deep p-6 lg:sticky lg:top-24">
           <p className="font-display text-[11px] tracking-[0.3em] text-muted uppercase">Score</p>
           <RadarChart scores={judgement.scores} className="mx-auto mt-2 w-full max-w-sm" />
           <div className="mt-4 border-t border-line pt-6">
@@ -618,13 +528,12 @@ function JudgementView({
               {ticketSaved ? (
                 <>
                   <p className="font-display text-xl tracking-[0.15em]">已放進你的寄物櫃</p>
-                  <button
-                    type="button"
-                    onClick={onViewLocker}
+                  <Link
+                    href="/locker/my"
                     className="border-b-2 border-line px-1 pb-1 text-sm transition-colors hover:border-paper"
                   >
-                    查看我的寄物櫃 ↑
-                  </button>
+                    查看我的寄物櫃 →
+                  </Link>
                 </>
               ) : (
                 <>
