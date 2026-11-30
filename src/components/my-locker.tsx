@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { MonthlyBars, SPEND_META } from "@/components/charts";
+import { DESIRE_META, MonthlyBars, SPEND_META } from "@/components/charts";
 import { IconBag } from "@/components/illustrations";
 import { TicketCard } from "@/components/ticket-card";
 import {
@@ -85,25 +85,40 @@ function LockerContent({ tickets, budget }: { tickets: Ticket[]; budget: number 
         </div>
       </LockerHeader>
 
-      {/* 本月三大數字 */}
-      <div className="grid border-b border-line lg:grid-cols-[1.4fr_1fr_1fr]">
+      {/* 本月欲望金額 + 欲望的三種去向 */}
+      <div className="grid border-b border-line lg:grid-cols-[1.4fr_3fr]">
         <div className="relative overflow-hidden border-b border-line p-6 lg:border-r lg:border-b-0">
           <p className="flex items-center gap-2 text-xs text-muted">
-            <span aria-hidden className={`size-2.5 rounded-[2px] ${SPEND_META.blocked.swatch}`} />
-            本月阻止了衝動購物
+            <span aria-hidden className={`size-2.5 rounded-[2px] ${DESIRE_META.swatch}`} />
+            本月欲望金額
           </p>
-          <p className="mt-3 font-display text-5xl font-medium sm:text-6xl">NT$ {nt.format(current.blocked.amount)}</p>
+          <p className="mt-3 font-display text-5xl font-medium whitespace-nowrap sm:text-6xl lg:text-5xl xl:text-6xl">NT$ {nt.format(current.desire.amount)}</p>
           <p className="mt-3 text-xs leading-relaxed text-muted">
-            {current.blocked.count > 0
-              ? `放手了 ${current.blocked.count} 件，等於省下 ${nt.format(Math.floor(current.blocked.amount / COFFEE))} 杯超商咖啡`
-              : "這個月還沒有放手的東西。冷靜期到了，試著放手一件吧。"}
+            {current.desire.count > 0
+              ? `寄物 ${current.desire.count} 件、冷靜中 ${current.cooling.count} 件`
+              : "這個月還沒有寄放任何東西。"}
           </p>
-          <span aria-hidden className="pointer-events-none absolute top-4 right-5 font-display text-6xl leading-none tracking-wider text-paper/[0.05] sm:text-7xl">
-            SAVED
+          <span aria-hidden className="pointer-events-none absolute top-3 right-5 font-display text-6xl leading-none tracking-wider text-paper/[0.05] sm:text-7xl">
+            WANT
           </span>
         </div>
-        <Kpi kind="wise" stat={current.wise} note="判定建議買、也真的買了" />
-        <Kpi kind="impulse" stat={current.impulse} note="小確幸、一時心動但還是買了" last />
+
+        <div className="flex flex-col">
+          <p className="px-6 pt-5 text-xs tracking-[0.1em] text-muted">欲望的去向 · 省下來，或變成實際花費</p>
+          <div className="grid flex-1 sm:grid-cols-3">
+            <Kpi
+              kind="blocked"
+              stat={current.blocked}
+              note={
+                current.blocked.count > 0
+                  ? `${current.blocked.count} 件 · 約 ${nt.format(Math.floor(current.blocked.amount / COFFEE))} 杯咖啡`
+                  : "還沒有放手的東西"
+              }
+            />
+            <Kpi kind="wise" stat={current.wise} note={`${current.wise.count} 件 · 建議買，也真的買了`} />
+            <Kpi kind="impulse" stat={current.impulse} note={`${current.impulse.count} 件 · 一時心動還是買了`} last />
+          </div>
+        </div>
       </div>
 
       {/* 趨勢 + 本月結構 */}
@@ -227,21 +242,19 @@ function Kpi({
   note,
   last = false,
 }: {
-  kind: "wise" | "impulse";
+  kind: "blocked" | "wise" | "impulse";
   stat: { amount: number; count: number };
   note: string;
   last?: boolean;
 }) {
   return (
-    <div className={`p-6 ${last ? "" : "border-b border-line lg:border-r lg:border-b-0"}`}>
+    <div className={`px-6 pt-4 pb-6 ${last ? "" : "border-b border-line-soft sm:border-r sm:border-b-0"}`}>
       <p className="flex items-center gap-2 text-xs text-muted">
         <span aria-hidden className={`size-2.5 rounded-[2px] ${SPEND_META[kind].swatch}`} />
         {SPEND_META[kind].label}
       </p>
       <p className="mt-3 font-display text-3xl">NT$ {nt.format(stat.amount)}</p>
-      <p className="mt-2 text-xs text-muted">
-        {stat.count} 件 · {note}
-      </p>
+      <p className="mt-2 text-xs leading-relaxed text-muted">{note}</p>
     </div>
   );
 }

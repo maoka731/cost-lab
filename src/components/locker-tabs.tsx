@@ -6,8 +6,12 @@ import { LOCKER_PAGES } from "@/lib/nav";
 
 const SUB_PAGES = LOCKER_PAGES.filter((p) => p.href !== "/locker");
 
-/** 寄物單／我的寄物櫃 共用的頁首：麵包屑 + 標題 + 分頁切換 */
-export function LockerPageHeader({ title, en, desc }: { title: string; en: string; desc: string }) {
+/**
+ * 寄物單／我的寄物櫃 共用的頁首：麵包屑 + 標題 + 分頁切換
+ * desc 傳陣列時，平板以上每一段各佔一行、不在句中斷開；手機則接在一起自然換行
+ */
+export function LockerPageHeader({ title, en, desc }: { title: string; en: string; desc: string | string[] }) {
+  const lines = Array.isArray(desc) ? desc : [desc];
   const pathname = usePathname();
 
   return (
@@ -24,7 +28,13 @@ export function LockerPageHeader({ title, en, desc }: { title: string; en: strin
           {title}
           <span className="ml-3 align-middle font-display text-sm tracking-[0.25em] text-muted uppercase">{en}</span>
         </h1>
-        <p className="mt-3 max-w-md text-sm leading-7 text-muted">{desc}</p>
+        <p className="mt-3 text-sm leading-7 text-pretty text-muted">
+          {lines.map((line) => (
+            <span key={line} className="md:block md:whitespace-nowrap">
+              {line}
+            </span>
+          ))}
+        </p>
       </div>
 
       <nav aria-label="切換分頁" className="grid grid-cols-2 border border-line md:w-80">

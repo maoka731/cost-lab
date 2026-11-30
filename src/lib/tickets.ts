@@ -158,12 +158,27 @@ export interface MonthStats {
   wise: { amount: number; count: number };
   impulse: { amount: number; count: number };
   blocked: { amount: number; count: number };
+  /** 欲望金額：當月寄放的所有東西（依寄放日期），不論之後買了、放手或移出櫃子 */
+  desire: { amount: number; count: number };
+  /** 當月寄放、目前還在冷靜中的部分 */
+  cooling: { amount: number; count: number };
 }
 
 export function statsByMonth(tickets: Ticket[], keys: string[]): MonthStats[] {
   const empty = () => ({ amount: 0, count: 0 });
-  const map = new Map(keys.map((k) => [k, { key: k, wise: empty(), impulse: empty(), blocked: empty() }]));
+  const map = new Map<string, MonthStats>(
+    keys.map((k) => [k, { key: k, wise: empty(), impulse: empty(), blocked: empty(), desire: empty(), cooling: empty() }]),
+  );
   for (const t of tickets) {
+    const created = map.get(monthKey(t.createdAt));
+    if (created) {
+      created.desire.amount += t.price;
+      created.desire.count += 1;
+      if (t.status === "holding") {
+        created.cooling.amount += t.price;
+        created.cooling.count += 1;
+      }
+    }
     const kind = spendKind(t);
     if (!kind || !t.decidedAt) continue;
     const m = map.get(monthKey(t.decidedAt));

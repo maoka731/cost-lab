@@ -6,6 +6,10 @@
   --ink-deep: #222224;
   --paper: #f4f2ee;
   --line: rgb(244 242 238 / 0.32);
+  /* 裝飾用分隔線：比 --line 淡，避免跟文字搶 */
+  --line-soft: rgb(244 242 238 / 0.12);
+  /* 可輸入欄位的底色 */
+  --field: rgb(244 242 238 / 0.05);
   --muted: rgb(244 242 238 / 0.62);
   --accent: #e2483d;
   --stone: #9a9690;
@@ -20,6 +24,8 @@
   --color-ink-deep: var(--ink-deep);
   --color-paper: var(--paper);
   --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-field: var(--field);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-stone: var(--stone);

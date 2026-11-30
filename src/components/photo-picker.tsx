@@ -53,12 +53,12 @@ export function PhotoPicker({
         type="file"
         accept="image/*"
         disabled={disabled}
-        className="sr-only"
+        className="peer sr-only"
         onChange={(e) => handleFile(e.target.files?.[0])}
       />
       <label
         htmlFor={id}
-        className={`grid shrink-0 cursor-pointer place-items-center overflow-hidden border border-dashed border-line text-muted transition-colors hover:border-paper hover:text-paper ${
+        className={`grid shrink-0 cursor-pointer place-items-center overflow-hidden border border-dashed border-paper/40 bg-field text-paper/80 transition-colors hover:border-paper hover:text-paper peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-paper ${
           compact ? "size-14" : "size-20"
         } ${disabled ? "pointer-events-none opacity-60" : ""}`}
       >
@@ -66,7 +66,10 @@ export function PhotoPicker({
           // eslint-disable-next-line @next/next/no-img-element -- 使用者上傳的 data URL
           <img src={photo} alt="商品照片預覽" className="size-full object-contain" />
         ) : (
-          <IconCamera className="size-6" />
+          <span className="flex flex-col items-center gap-1">
+            <IconCamera className="size-6" />
+            {!compact && <span className="text-[10px] tracking-[0.15em]">上傳</span>}
+          </span>
         )}
         <span className="sr-only">{photo ? "更換商品照片" : "上傳商品照片"}</span>
       </label>
@@ -104,7 +107,8 @@ export function PhotoPicker({
             )}
           </>
         ) : (
-          <p>商品照片（選填）
+          <p>
+            點框框上傳照片
             <br />
             沒有照片會用分類圖示代替
           </p>

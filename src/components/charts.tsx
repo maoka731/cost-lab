@@ -309,7 +309,13 @@ export const SPEND_META: Record<SpendKind, { label: string; swatch: string; fill
   impulse: { label: "衝動消費", swatch: "bg-accent", fill: "var(--accent)" },
   blocked: { label: "阻止的衝動", swatch: "bg-stone", fill: "var(--stone)" },
 };
-const SPEND_ORDER: SpendKind[] = ["wise", "impulse", "blocked"];
+const SPEND_ORDER: SpendKind[] = ["blocked", "wise", "impulse"];
+// 欲望金額是「指標」（想買了多少），用空心長條；後面三個是實際行動，用實心
+type BarKey = "desire" | SpendKind;
+const BAR_ORDER: BarKey[] = ["desire", ...SPEND_ORDER];
+export const DESIRE_META = { label: "欲望金額", swatch: "border border-paper bg-transparent" };
+const barLabel = (k: BarKey) => (k === "desire" ? DESIRE_META.label : SPEND_META[k].label);
+const barSwatch = (k: BarKey) => (k === "desire" ? DESIRE_META.swatch : SPEND_META[k].swatch);
 
 const compact = (n: number) => (n >= 10000 ? `${(n / 10000).toFixed(n >= 100000 ? 0 : 1)}萬` : nt.format(n));
 
@@ -343,15 +349,16 @@ export function MonthlyBars({
   const pad = { top: 16, right: 8, bottom: 30, left: 44 };
   const plotW = W - pad.left - pad.right;
   const plotH = H - pad.top - pad.bottom;
-  const max = niceMax(Math.max(0, ...data.flatMap((m) => SPEND_ORDER.map((k) => m[k].amount))));
+  const max = niceMax(Math.max(0, ...data.flatMap((m) => BAR_ORDER.map((k) => m[k].amount))));
   const groupW = plotW / data.length;
-  const barW = Math.max(4, Math.min(16, (groupW - 14) / 3));
+  const n = BAR_ORDER.length;
+  const barW = Math.max(4, Math.min(14, (groupW - 16 - (n - 1) * 2) / n));
   const y = (v: number) => pad.top + plotH - (v / max) * plotH;
   const label = (key: string) => `${Number(key.split("-")[1])}月`;
 
   return (
     <figure ref={figRef} className="relative">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="近幾個月花在刀口上、衝動消費與阻止的衝動金額">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="近幾個月的欲望金額，以及阻止的衝動、花在刀口上與衝動消費金額">
         {[0, 0.5, 1].map((f) => (
           <g key={f}>
             <line
@@ -371,22 +378,24 @@ export function MonthlyBars({
         {data.map((m, i) => {
           const gx = pad.left + i * groupW;
           const active = m.key === selected;
-          const start = gx + (groupW - (barW * 3 + 4)) / 2;
+          const start = gx + (groupW - (barW * n + (n - 1) * 2)) / 2;
           return (
             <g key={m.key}>
               {active && <rect x={gx + 2} y={pad.top - 6} width={groupW - 4} height={plotH + 6} fill="var(--paper)" opacity={0.05} />}
-              {SPEND_ORDER.map((k, j) => {
+              {BAR_ORDER.map((k, j) => {
                 const v = m[k].amount;
                 const h = Math.max(0, y(0) - y(v));
-                const x = start + j * (barW + 2);
-                return h > 0 ? (
-                  <path
-                    key={k}
-                    d={`M${x},${y(0)} V${y(0) - h + Math.min(3, h)} q0,-${Math.min(3, h)} ${Math.min(3, barW / 2)},-${Math.min(3, h)} H${x + barW - Math.min(3, barW / 2)} q${Math.min(3, barW / 2)},0 ${Math.min(3, barW / 2)},${Math.min(3, h)} V${y(0)} Z`}
-                    fill={SPEND_META[k].fill}
-                    opacity={hover === null || hover === i ? 1 : 0.45}
-                  />
-                ) : null;
+                // 實際行動和欲望之間多留一點空隙
+                const x = start - 1 + j * (barW + 2) + (j > 0 ? 2 : 0);
+                const r = Math.min(3, h, barW / 2);
+                const d = `M${x},${y(0)} V${y(0) - h + r} q0,-${r} ${r},-${r} H${x + barW - r} q${r},0 ${r},${r} V${y(0)} Z`;
+                const dim = hover === null || hover === i ? 1 : 0.45;
+                if (h <= 0) return null;
+                return k === "desire" ? (
+                  <path key={k} d={d} fill="var(--paper)" fillOpacity={0.06} stroke="var(--paper)" strokeWidth={1.25} opacity={dim} />
+                ) : (
+                  <path key={k} d={d} fill={SPEND_META[k].fill} opacity={dim} />
+                );
               })}
               <text
                 x={gx + groupW / 2}
@@ -420,20 +429,21 @@ export function MonthlyBars({
           style={{ left: `${((pad.left + (hover + 0.5) * groupW) / W) * 100}%` }}
         >
           <p className="font-display tracking-[0.15em] text-muted">{label(data[hover].key)}</p>
-          {SPEND_ORDER.map((k) => (
-            <p key={k} className="flex items-center gap-2">
-              <span className={`size-2 ${SPEND_META[k].swatch}`} />
-              {SPEND_META[k].label} NT$ {nt.format(data[hover][k].amount)}
+          {BAR_ORDER.map((k) => (
+            <p key={k} className={`flex items-center gap-2 ${k === "desire" ? "mb-1 border-b border-line-soft pb-1" : ""}`}>
+              <span className={`size-2 ${barSwatch(k)}`} />
+              {barLabel(k)} NT$ {nt.format(data[hover][k].amount)}
             </p>
           ))}
         </div>
       )}
 
       <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
-        {SPEND_ORDER.map((k) => (
+        {BAR_ORDER.map((k) => (
           <li key={k} className="flex items-center gap-2">
-            <span aria-hidden className={`size-2.5 rounded-[2px] ${SPEND_META[k].swatch}`} />
-            {SPEND_META[k].label}
+            <span aria-hidden className={`size-2.5 rounded-[2px] ${barSwatch(k)}`} />
+            {barLabel(k)}
+            {k === "desire" && <span aria-hidden className="ml-3 h-3 w-px bg-line" />}
           </li>
         ))}
       </ul>
@@ -444,8 +454,8 @@ export function MonthlyBars({
           <thead>
             <tr>
               <th>月份</th>
-              {SPEND_ORDER.map((k) => (
-                <th key={k}>{SPEND_META[k].label}</th>
+              {BAR_ORDER.map((k) => (
+                <th key={k}>{barLabel(k)}</th>
               ))}
             </tr>
           </thead>
@@ -453,7 +463,7 @@ export function MonthlyBars({
             {data.map((m) => (
               <tr key={m.key}>
                 <td>{label(m.key)}</td>
-                {SPEND_ORDER.map((k) => (
+                {BAR_ORDER.map((k) => (
                   <td key={k}>NT$ {m[k].amount}</td>
                 ))}
               </tr>

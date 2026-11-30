@@ -182,7 +182,7 @@ export function DesireLocker() {
       <LockerPageHeader
         title="寄物單"
         en="Check-in"
-        desc="寫下想買的東西，櫃台會跟你聊幾句，再給你一張寄物所判定。"
+        desc={["寫下想買的東西，櫃台會跟你聊幾句，", "再給你一張寄物所判定。"]}
       />
 
       {/* 櫃台入口：手機／平板放在表單上方的精簡列，桌機放在表單右側 */}
@@ -193,105 +193,115 @@ export function DesireLocker() {
       </div>
 
       {/* ── 寄物單 + 櫃台 ── */}
-      <section aria-labelledby="checkin-title" className="relative mt-14 border-t border-line lg:mt-16">
-        <TabLabel id="checkin-title">寄物單 · Check-in</TabLabel>
-
-        <div className="grid border-b border-line lg:grid-cols-[2fr_1fr]">
-          <form onSubmit={start} className="px-1 py-12 sm:px-10 lg:border-r lg:border-line">
-            <h2 className="dash dash-center text-center font-display text-xl tracking-[0.15em] uppercase">
-              我想買的是
+      <section aria-labelledby="checkin-title" className="mt-8 grid gap-6 lg:mt-12 lg:grid-cols-[2fr_1fr] lg:items-start lg:gap-8">
+        {/* 操作區：較深的底 + 實線框，跟說明文字區隔開 */}
+        <form onSubmit={start} className="border border-line bg-ink-deep px-5 py-8 sm:px-10 sm:py-10">
+          <header>
+            <p className="font-display text-xs tracking-[0.3em] text-accent uppercase">Step 01 · Check-in</p>
+            <h2 id="checkin-title" className="mt-2 font-display text-2xl font-medium tracking-wide sm:text-3xl">
+              我想買的是⋯
             </h2>
+            <p className="mt-2 text-sm leading-7 text-muted">填好下面三格就能開始，櫃台會接著問你幾個問題。</p>
+          </header>
 
-            <fieldset disabled={locked} className="contents">
-              <div className="mt-10 grid gap-8 sm:grid-cols-[3fr_2fr]">
-                <Field label="商品名稱" htmlFor="name">
-                  <input
-                    id="name"
-                    required
-                    maxLength={100}
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="例如：降噪耳機"
-                    className={inputClass}
-                  />
-                </Field>
-                <Field label="價格（新台幣）" htmlFor="price">
-                  <div className="flex items-baseline border-b border-line focus-within:border-paper">
-                    <span className="pr-2 text-sm text-muted">NT$</span>
-                    <input
-                      id="price"
-                      required
-                      type="number"
-                      inputMode="numeric"
-                      min={0}
-                      step="any"
-                      value={price}
-                      onChange={(e) => setPrice(e.target.value)}
-                      placeholder="0"
-                      className="w-full min-w-0 bg-transparent py-2 text-sm outline-none placeholder:text-paper/30 disabled:opacity-60"
-                    />
-                  </div>
-                </Field>
-              </div>
-
-              <Field label="為什麼想買？" htmlFor="reason" className="mt-8">
-                <textarea
-                  id="reason"
+          <fieldset disabled={locked} className="mt-8 grid gap-6">
+            <div className="grid gap-6 sm:grid-cols-[3fr_2fr]">
+              <Field label="商品名稱" htmlFor="name">
+                <input
+                  id="name"
                   required
-                  maxLength={1000}
-                  rows={3}
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                  placeholder="先簡單寫一句就好，櫃台會再問你，例如：看到限時特價"
-                  className={`${inputClass} resize-none leading-7`}
+                  maxLength={100}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="例如：降噪耳機"
+                  className={inputClass}
                 />
-                <span className="mt-1 block text-right text-[11px] text-muted">{reason.length} / 1000</span>
               </Field>
-            </fieldset>
-
-            <div className="mt-6 grid gap-6 sm:grid-cols-2 sm:items-center">
-              <PhotoPicker id="form-photo" photo={photo} onChange={setPhoto} disabled={locked} />
-              <div className="border-l-0 border-line sm:border-l sm:pl-6">
-                <p className="text-xs text-muted">{price && Number.isFinite(priceNum) ? "這筆錢相當於" : "價格換算"}</p>
-                <div className="mt-3">
-                  <PriceEquivalents price={priceNum} />
+              <Field label="價格" hint="新台幣" htmlFor="price">
+                <div className={`${boxClass} flex items-center gap-2 focus-within:border-paper focus-within:bg-ink has-[:disabled]:opacity-60`}>
+                  <span className="text-sm text-muted">NT$</span>
+                  <input
+                    id="price"
+                    required
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    step="any"
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value)}
+                    placeholder="0"
+                    className="w-full min-w-0 bg-transparent text-base outline-none placeholder:text-paper/35"
+                  />
                 </div>
+              </Field>
+            </div>
+
+            <Field label="為什麼想買？" hint="一句話就好" htmlFor="reason">
+              <textarea
+                id="reason"
+                required
+                maxLength={1000}
+                rows={3}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="例如：看到限時特價、朋友都在用"
+                className={`${inputClass} resize-none leading-7`}
+              />
+              <span className="mt-1.5 block text-right text-[11px] text-muted">{reason.length} / 1000</span>
+            </Field>
+          </fieldset>
+
+          {/* 選填：照片 + 價格換算 */}
+          <div className="mt-6 grid gap-6 border-t border-line-soft pt-6 sm:grid-cols-2">
+            <div>
+              <p className="mb-3 text-sm font-medium">
+                商品照片 <span className="ml-1 text-xs font-normal text-muted">選填</span>
+              </p>
+              <PhotoPicker id="form-photo" photo={photo} onChange={setPhoto} disabled={locked} />
+            </div>
+            <div className="bg-paper/[0.03] p-4">
+              <p className="text-xs text-muted">{price && Number.isFinite(priceNum) ? "這筆錢相當於" : "價格換算"}</p>
+              <div className="mt-3">
+                <PriceEquivalents price={priceNum} />
               </div>
             </div>
+          </div>
 
-            <div className="mt-10 flex flex-col items-center gap-3">
-              {locked ? (
-                <button
-                  type="button"
-                  onClick={reset}
-                  className="border-b-2 border-line px-1 pb-1 text-sm transition-colors hover:border-paper"
-                >
-                  重新寄放一件
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            {locked ? (
+              <button
+                type="button"
+                onClick={reset}
+                className="inline-flex items-center justify-center gap-2 border border-paper px-6 py-3.5 font-display text-sm tracking-[0.15em] transition-colors hover:bg-paper/10"
+              >
+                ↺ 重新寄放一件
+              </button>
+            ) : (
+              <button
+                type="submit"
+                className="group inline-flex items-center justify-center gap-3 bg-paper px-8 py-4 font-display text-base tracking-[0.2em] text-ink transition-colors hover:bg-accent hover:text-paper"
+              >
+                寄放，開始對話
+                <span aria-hidden className="transition-transform group-hover:translate-x-1">
+                  →
+                </span>
+              </button>
+            )}
+            {!hasKey && !locked && (
+              <p className="text-xs leading-6 text-muted sm:ml-2">
+                還沒放上鑰匙？{" "}
+                <button type="button" onClick={() => openSettings()} className="text-paper underline underline-offset-4 hover:text-accent">
+                  到櫃台設定
                 </button>
-              ) : (
-                <button
-                  type="submit"
-                  className="border-b-2 border-accent px-1 pb-1 text-sm transition-colors hover:text-accent"
-                >
-                  寄放，開始對話
-                </button>
-              )}
-              {!hasKey && (
-                <p className="text-xs text-muted">
-                  尚未設定 API Key ·{" "}
-                  <button type="button" onClick={() => openSettings()} className="underline underline-offset-4 hover:text-paper">
-                    到櫃台放上鑰匙
-                  </button>
-                </p>
-              )}
-            </div>
-          </form>
+              </p>
+            )}
+          </div>
+        </form>
 
-          {/* 右側：櫃台 */}
-          <aside className="hidden lg:block">
-            <CounterDesk settings={settings} onOpen={() => openSettings()} />
-          </aside>
-        </div>
+        {/* 右側：櫃台（說明 + 設定入口） */}
+        <aside className="hidden lg:sticky lg:top-24 lg:block">
+          <CounterDesk settings={settings} onOpen={() => openSettings()} />
+        </aside>
       </section>
 
       {/* ── 諮詢室 ── */}
@@ -366,37 +376,31 @@ export function DesireLocker() {
   );
 }
 
-const inputClass =
-  "w-full border-b border-line bg-transparent py-2 text-sm outline-none placeholder:text-paper/30 focus:border-paper disabled:opacity-60";
+// 可輸入欄位：有底色的實框，一眼看得出「這裡可以填」
+const boxClass =
+  "w-full border border-paper/30 bg-field px-4 py-3 transition-colors hover:border-paper/60";
+const inputClass = `${boxClass} text-base outline-none placeholder:text-paper/35 focus:border-paper focus:bg-ink disabled:opacity-60`;
 
 function Field({
   label,
+  hint,
   htmlFor,
   className = "",
   children,
 }: {
   label: string;
+  hint?: string;
   htmlFor: string;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
     <div className={className}>
-      <label htmlFor={htmlFor} className="block text-xs text-muted">
+      <label htmlFor={htmlFor} className="mb-2 block text-sm font-medium">
         {label}
+        {hint && <span className="ml-2 text-xs font-normal text-muted">{hint}</span>}
       </label>
       {children}
-    </div>
-  );
-}
-
-// 參考圖中「SCROLL DOWN」那種壓在線上的小標籤
-function TabLabel({ id, children }: { id: string; children: React.ReactNode }) {
-  return (
-    <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 border-x border-line bg-ink px-4 sm:px-6">
-      <p id={id} className="font-display text-[11px] tracking-[0.25em] whitespace-nowrap uppercase">
-        {children}
-      </p>
     </div>
   );
 }

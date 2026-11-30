@@ -72,7 +72,7 @@ export function LockerLanding() {
       </section>
 
       {/* ── 流程 ── */}
-      <section aria-labelledby="steps-title" className="border-y border-line">
+      <section aria-labelledby="steps-title" className="border-y border-line-soft">
         <h2 id="steps-title" className="sr-only">
           使用流程
         </h2>
@@ -80,14 +80,14 @@ export function LockerLanding() {
           {STEPS.map((step, i) => (
             <li
               key={step.no}
-              className={`border-line px-4 py-6 sm:px-6 sm:py-8 ${i < 2 ? "border-b lg:border-b-0" : ""} ${
+              className={`border-line-soft px-4 py-7 sm:px-7 sm:py-9 ${i < 2 ? "border-b lg:border-b-0" : ""} ${
                 i % 2 === 0 ? "border-r" : ""
               } ${i === 1 ? "lg:border-r" : ""}`}
             >
               <Reveal delay={i * 100}>
-                <p className="font-display text-2xl text-muted sm:text-3xl">{step.no}</p>
-                <p className="mt-3 font-display text-base tracking-[0.2em] sm:text-lg">{step.title}</p>
-                <p className="mt-2 text-xs leading-6 text-muted">{step.desc}</p>
+                <p className="font-display text-xs tracking-[0.3em] text-accent">STEP {step.no}</p>
+                <p className="mt-3 font-display text-xl font-medium tracking-[0.1em] sm:text-2xl">{step.title}</p>
+                <p className="mt-2 text-sm leading-6 text-muted">{step.desc}</p>
               </Reveal>
             </li>
           ))}
@@ -102,24 +102,24 @@ export function LockerLanding() {
             寄物所會從四個面向判定
           </h2>
         </Reveal>
-        <ul className="mt-12 grid border-y border-line sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-12 grid border-y border-line-soft sm:grid-cols-2 lg:grid-cols-4">
           {DIM_ORDER.map((d, i) => {
             const Icon = DIM_ICON[d];
             return (
               <li
                 key={d}
-                className={`border-line ${i < 3 ? "border-b" : ""} ${i >= 2 ? "sm:border-b-0" : ""} ${
+                className={`border-line-soft ${i < 3 ? "border-b" : ""} ${i >= 2 ? "sm:border-b-0" : ""} ${
                   i % 2 === 0 ? "sm:border-r" : ""
                 } ${i === 1 ? "lg:border-r" : ""} lg:border-b-0`}
               >
                 <Reveal delay={i * 120} className="flex items-center gap-5 px-6 py-8 sm:flex-col sm:text-center">
-                  <span className="grid size-16 shrink-0 place-items-center rounded-full border border-line">
-                    <Icon className="size-7" />
+                  <span className="grid size-14 shrink-0 place-items-center rounded-full bg-paper/[0.06] sm:size-16">
+                    <Icon className="size-6 sm:size-7" />
                   </span>
                   <div>
-                    <p className="font-display text-[11px] tracking-[0.3em] text-muted">{DIM_LABEL[d].en}</p>
-                    <p className="mt-1 font-display text-lg tracking-wide">{DIM_LABEL[d].zh}</p>
-                    <p className="mt-1 text-xs text-muted">{DIM_LABEL[d].desc}</p>
+                    <p className="font-display text-xl font-medium tracking-wide">{DIM_LABEL[d].zh}</p>
+                    <p className="mt-0.5 font-display text-[10px] tracking-[0.3em] text-muted">{DIM_LABEL[d].en}</p>
+                    <p className="mt-2 text-sm leading-6 text-muted">{DIM_LABEL[d].desc}</p>
                   </div>
                 </Reveal>
               </li>

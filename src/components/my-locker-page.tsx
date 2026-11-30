@@ -13,7 +13,7 @@ export function MyLockerPage() {
       <LockerPageHeader
         title="我的寄物櫃"
         en="My locker"
-        desc="寄放中的東西都在這裡。開封日到了就決定買或放手，每個月的消費會自動幫你統計。"
+        desc={["寄放中的東西都在這裡。開封日到了就決定買或放手，", "每個月的消費會自動幫你統計。"]}
       />
       <div className="mt-10">
         <MyLocker budget={settings.monthlyBudget} />

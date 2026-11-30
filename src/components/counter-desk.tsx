@@ -78,39 +78,34 @@ export function CounterDesk({ settings, onOpen }: { settings: OpenAISettings; on
   const model = MODELS.find((m) => m.id === settings.model) ?? MODELS[0];
 
   return (
-    <div className="flex flex-col p-6 sm:p-8">
+    <div className={`flex flex-col border p-6 ${hasKey ? "border-line-soft" : "border-accent/70"}`}>
       <div className="flex items-center justify-between">
-        <p className="font-display text-[11px] tracking-[0.3em] text-muted uppercase">Counter</p>
+        <p className="font-display text-xs tracking-[0.3em] text-muted uppercase">Counter</p>
         {!hasKey && (
           <span className="animate-pulse bg-accent px-1.5 py-0.5 font-display text-[10px] tracking-[0.15em]">
             先放上鑰匙
           </span>
         )}
       </div>
-      <h2 className="mt-1 font-display text-lg tracking-[0.15em]">櫃台</h2>
+      <h2 className="mt-1 font-display text-xl font-medium tracking-wide">櫃台</h2>
+      <p className="mt-1 text-xs leading-6 text-muted">分析用的鑰匙、模型和零用錢都在這裡設定。</p>
 
-      <div className="md:grid md:grid-cols-2 md:items-center md:gap-10 lg:block">
       <button
         type="button"
         onClick={onOpen}
-        className="mt-4 block w-full max-w-sm text-paper/90 transition-colors hover:text-paper max-md:mx-auto"
+        className="mt-5 block w-full text-paper/70 transition-colors hover:text-paper"
         aria-label="打開櫃台設定"
       >
         <CounterIllustration hasKey={hasKey} hasBudget={settings.monthlyBudget !== null} />
       </button>
 
-      <div className="flex flex-col">
-      <dl className="mt-5 divide-y divide-line border-y border-line text-xs">
+      <dl className="mt-5 divide-y divide-line-soft text-xs">
         <Row label="鑰匙（API Key）">
-          {hasKey ? (
-            <span>已放上 ✓</span>
-          ) : (
-            <span className="text-accent">尚未放上</span>
-          )}
+          {hasKey ? <span>已放上 ✓</span> : <span className="text-accent">尚未放上</span>}
         </Row>
         <Row label="分析模型">
           {model.label}
-          <span className="ml-1 text-muted">· 約 US$ {model.perRun}/次</span>
+          <span className="block text-[11px] text-muted">約 US$ {model.perRun}/次</span>
         </Row>
         <Row label="每月規劃零用錢">
           {settings.monthlyBudget ? `NT$ ${nt.format(settings.monthlyBudget)}` : <span className="text-muted">未設定</span>}
@@ -120,14 +115,12 @@ export function CounterDesk({ settings, onOpen }: { settings: OpenAISettings; on
       <button
         type="button"
         onClick={onOpen}
-        className={`mt-5 self-start border-b-2 px-1 pb-1 text-sm transition-colors ${
-          hasKey ? "border-line hover:border-paper" : "border-accent hover:text-accent"
+        className={`mt-5 inline-flex w-full items-center justify-center gap-2 px-4 py-3 font-display text-sm tracking-[0.15em] transition-colors ${
+          hasKey ? "border border-paper/60 hover:border-paper hover:bg-paper/10" : "bg-accent text-paper hover:bg-accent/85"
         }`}
       >
-        {hasKey ? "調整櫃台設定" : "到櫃台放上鑰匙"} →
+        {hasKey ? "調整櫃台設定" : "放上鑰匙"} <span aria-hidden>→</span>
       </button>
-      </div>
-      </div>
     </div>
   );
 }
