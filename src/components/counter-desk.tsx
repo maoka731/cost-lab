@@ -1,0 +1,138 @@
+"use client";
+
+// 櫃台：API Key、模型與每月規劃零用錢的設定入口
+import type { OpenAISettings } from "@/lib/use-openai-settings";
+import { MODELS } from "@/lib/wish";
+
+const nt = new Intl.NumberFormat("zh-TW");
+
+const stroke = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.5,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+};
+
+function CounterIllustration({ hasKey, hasBudget }: { hasKey: boolean; hasBudget: boolean }) {
+  return (
+    <svg viewBox="0 0 280 150" className="w-full" aria-hidden>
+      {/* 吊牌 */}
+      <path {...stroke} d="M110 0v14M170 0v14" strokeOpacity={0.6} />
+      <rect {...stroke} x="96" y="14" width="88" height="26" />
+      <text x="140" y="31" textAnchor="middle" className="fill-current font-display text-[11px] tracking-[0.3em]">
+        RECEPTION
+      </text>
+
+      {/* 天秤：衡量值不值得 */}
+      <path {...stroke} d="M68 92V52" />
+      <path {...stroke} d="M56 92h24" />
+      <circle {...stroke} cx="68" cy="49" r="3" />
+      <path {...stroke} d="M42 56h52" />
+      <path {...stroke} d="M42 56l-7 17M42 56l7 17" strokeOpacity={0.7} />
+      <path {...stroke} d="M33 73h18a9 5 0 0 1-18 0z" />
+      <path {...stroke} d="M94 56l-7 17M94 56l7 17" strokeOpacity={0.7} />
+      <path {...stroke} d="M85 73h18a9 5 0 0 1-18 0z" />
+
+      {/* 零用錢存錢筒 */}
+      <path {...stroke} d="M128 92V70a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v22" />
+      <path {...stroke} d="M138 66v-4h16v4" />
+      <path {...stroke} d="M140 76h12" strokeOpacity={0.6} />
+      {hasBudget ? (
+        <>
+          <ellipse cx="146" cy="86" rx="9" ry="3" fill="currentColor" />
+          <ellipse cx="146" cy="81" rx="9" ry="3" fill="currentColor" opacity={0.75} />
+        </>
+      ) : (
+        <ellipse {...stroke} cx="146" cy="86" rx="9" ry="3" strokeDasharray="2 3" />
+      )}
+
+      {/* 鑰匙掛架 */}
+      <path {...stroke} d="M214 92V52h30" />
+      <path {...stroke} d="M236 52v8" />
+      {hasKey ? (
+        <g>
+          <circle {...stroke} cx="236" cy="66" r="5" />
+          <path {...stroke} d="M236 71v14M236 79h4M236 84h3" />
+          <rect x="242" y="62" width="20" height="11" rx="1.5" fill="var(--paper)" />
+          <text x="252" y="70" textAnchor="middle" className="fill-[var(--ink)] font-display text-[6px] tracking-wider">
+            KEY
+          </text>
+        </g>
+      ) : (
+        <circle {...stroke} cx="236" cy="66" r="5" strokeDasharray="2 2.5" strokeOpacity={0.6} />
+      )}
+
+      {/* 櫃台桌 */}
+      <rect {...stroke} x="8" y="92" width="264" height="8" />
+      <path {...stroke} d="M16 100v48M264 100v48" />
+      {[48, 80, 112, 144, 176, 208, 240].map((x) => (
+        <path key={x} d={`M${x} 106v36`} stroke="currentColor" strokeOpacity={0.3} />
+      ))}
+    </svg>
+  );
+}
+
+export function CounterDesk({ settings, onOpen }: { settings: OpenAISettings; onOpen: () => void }) {
+  const hasKey = settings.apiKey.length > 0;
+  const model = MODELS.find((m) => m.id === settings.model) ?? MODELS[0];
+
+  return (
+    <div className="flex flex-col p-6 sm:p-8">
+      <div className="flex items-center justify-between">
+        <p className="font-display text-[11px] tracking-[0.3em] text-muted uppercase">Counter</p>
+        {!hasKey && (
+          <span className="animate-pulse bg-accent px-1.5 py-0.5 font-display text-[10px] tracking-[0.15em]">
+            先放上鑰匙
+          </span>
+        )}
+      </div>
+      <h2 className="mt-1 font-display text-lg tracking-[0.15em]">櫃台</h2>
+
+      <button
+        type="button"
+        onClick={onOpen}
+        className="mt-4 text-paper/90 transition-colors hover:text-paper"
+        aria-label="打開櫃台設定"
+      >
+        <CounterIllustration hasKey={hasKey} hasBudget={settings.monthlyBudget !== null} />
+      </button>
+
+      <dl className="mt-5 divide-y divide-line border-y border-line text-xs">
+        <Row label="鑰匙（API Key）">
+          {hasKey ? (
+            <span>已放上 ✓</span>
+          ) : (
+            <span className="text-accent">尚未放上</span>
+          )}
+        </Row>
+        <Row label="分析模型">
+          {model.label}
+          <span className="ml-1 text-muted">· 約 US$ {model.perRun}/次</span>
+        </Row>
+        <Row label="每月規劃零用錢">
+          {settings.monthlyBudget ? `NT$ ${nt.format(settings.monthlyBudget)}` : <span className="text-muted">未設定</span>}
+        </Row>
+      </dl>
+
+      <button
+        type="button"
+        onClick={onOpen}
+        className={`mt-5 self-start border-b-2 px-1 pb-1 text-sm transition-colors ${
+          hasKey ? "border-line hover:border-paper" : "border-accent hover:text-accent"
+        }`}
+      >
+        {hasKey ? "調整櫃台設定" : "到櫃台放上鑰匙"} →
+      </button>
+    </div>
+  );
+}
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-3 py-2.5">
+      <dt className="text-muted">{label}</dt>
+      <dd className="text-right">{children}</dd>
+    </div>
+  );
+}

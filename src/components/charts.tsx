@@ -1,0 +1,302 @@
+"use client";
+
+// 單色圖表：米白線條、虛線格線、淡底色，與參考圖的線條插畫風格一致。
+import { useState } from "react";
+import { DIM_ICON, IconBento, IconCoffee, IconTicket } from "@/components/illustrations";
+import { DIM_LABEL, DIM_ORDER, type Dim, type DimScores } from "@/lib/wish";
+
+const nt = new Intl.NumberFormat("zh-TW", { maximumFractionDigits: 0 });
+
+/* ── 雷達圖：四個維度 ── */
+
+const ANGLE: Record<Dim, number> = {
+  necessity: -90,
+  utility: 0,
+  value: 90,
+  comfort: 180,
+};
+
+function polar(cx: number, cy: number, r: number, deg: number): [number, number] {
+  const rad = (deg * Math.PI) / 180;
+  return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+}
+
+export function RadarChart({
+  scores,
+  mini = false,
+  className = "",
+}: {
+  scores: DimScores;
+  mini?: boolean;
+  className?: string;
+}) {
+  const [hover, setHover] = useState<Dim | null>(null);
+  const W = mini ? 120 : 400;
+  const H = mini ? 120 : 320;
+  const cx = W / 2;
+  const cy = H / 2;
+  const R = mini ? 50 : 100;
+
+  const ring = (f: number) => DIM_ORDER.map((d) => polar(cx, cy, R * f, ANGLE[d]).join(",")).join(" ");
+  const pts = DIM_ORDER.map((d) => polar(cx, cy, (R * scores[d]) / 100, ANGLE[d]));
+  const summary = DIM_ORDER.map((d) => `${DIM_LABEL[d].zh} ${scores[d]}`).join("、");
+
+  return (
+    <figure className={`relative ${className}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`四維雷達圖：${summary}`}>
+        {/* 底色與格線 */}
+        <polygon points={ring(1)} fill="var(--paper)" fillOpacity={0.04} stroke="var(--line)" strokeWidth={mini ? 1 : 1.5} />
+        {[0.25, 0.5, 0.75].map((f) => (
+          <polygon key={f} points={ring(f)} fill="none" stroke="var(--line)" strokeDasharray={mini ? "1 3" : "2 4"} />
+        ))}
+        {DIM_ORDER.map((d) => {
+          const [x, y] = polar(cx, cy, R, ANGLE[d]);
+          return <line key={d} x1={cx} y1={cy} x2={x} y2={y} stroke="var(--line)" strokeDasharray={mini ? "1 3" : "2 4"} />;
+        })}
+
+        {/* 資料 */}
+        <polygon
+          points={pts.map((p) => p.join(",")).join(" ")}
+          fill="var(--paper)"
+          fillOpacity={0.14}
+          stroke="var(--paper)"
+          strokeWidth={mini ? 1.25 : 2}
+          strokeLinejoin="round"
+          className="radar-grow"
+          style={{ transformOrigin: `${cx}px ${cy}px` }}
+        />
+        {pts.map(([x, y], i) => (
+          <circle
+            key={DIM_ORDER[i]}
+            cx={x}
+            cy={y}
+            r={mini ? 2.5 : hover === DIM_ORDER[i] ? 6 : 4.5}
+            fill="var(--paper)"
+            stroke="var(--ink)"
+            strokeWidth={mini ? 1 : 2}
+          />
+        ))}
+
+        {/* 標籤 */}
+        {!mini &&
+          DIM_ORDER.map((d) => {
+            const [x, y] = polar(cx, cy, R + 26, ANGLE[d]);
+            const anchor = d === "utility" ? "start" : d === "comfort" ? "end" : "middle";
+            const dx = d === "utility" ? -12 : d === "comfort" ? 12 : 0;
+            const dy = d === "necessity" ? -4 : d === "value" ? 12 : 4;
+            return (
+              <text
+                key={d}
+                x={x + dx}
+                y={y + dy}
+                textAnchor={anchor}
+                className="fill-[var(--paper)] font-display text-[13px] tracking-[0.12em]"
+              >
+                {DIM_LABEL[d].zh}
+                <tspan className="fill-[var(--muted)]"> {scores[d]}</tspan>
+              </text>
+            );
+          })}
+
+        {/* 滑鼠感應區 */}
+        {!mini &&
+          pts.map(([x, y], i) => (
+            <circle
+              key={`hit-${DIM_ORDER[i]}`}
+              cx={x}
+              cy={y}
+              r={14}
+              fill="transparent"
+              onMouseEnter={() => setHover(DIM_ORDER[i])}
+              onMouseLeave={() => setHover(null)}
+            />
+          ))}
+      </svg>
+
+      {!mini && hover && (
+        <div
+          role="tooltip"
+          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+14px)] border border-line bg-ink-deep px-3 py-2 text-[11px] whitespace-nowrap shadow-lg"
+          style={{
+            left: `${(pts[DIM_ORDER.indexOf(hover)][0] / W) * 100}%`,
+            top: `${(pts[DIM_ORDER.indexOf(hover)][1] / H) * 100}%`,
+          }}
+        >
+          <p className="font-display text-sm">
+            {DIM_LABEL[hover].zh} {scores[hover]}
+          </p>
+          <p className="text-muted">{DIM_LABEL[hover].desc}</p>
+        </div>
+      )}
+
+      {!mini && (
+        <div className="sr-only">
+          <table>
+            <caption>四維分數</caption>
+            <tbody>
+              {DIM_ORDER.map((d) => (
+                <tr key={d}>
+                  <th>{DIM_LABEL[d].zh}</th>
+                  <td>{scores[d]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </figure>
+  );
+}
+
+/* ── 四維分數條（雷達圖旁的明細） ── */
+export function DimBars({ scores }: { scores: DimScores }) {
+  return (
+    <ul className="space-y-4">
+      {DIM_ORDER.map((d) => {
+        const Icon = DIM_ICON[d];
+        return (
+          <li key={d}>
+            <div className="flex items-baseline justify-between gap-3 text-xs">
+              <span className="flex items-center gap-2">
+                <Icon className="size-3.5 text-muted" />
+                <span>{DIM_LABEL[d].zh}</span>
+                <span className="hidden text-muted sm:inline">· {DIM_LABEL[d].desc}</span>
+              </span>
+              <span className="font-display text-base">{scores[d]}</span>
+            </div>
+            <div className="mt-1.5 h-[3px] bg-line">
+              <div className="h-full bg-paper transition-[width] duration-700" style={{ width: `${scores[d]}%` }} />
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/* ── 划算：每次使用成本 + 預算佔比 ── */
+export function ValueStats({
+  price,
+  usesPerMonth,
+  lifespanMonths,
+  budget,
+  onOpenSettings,
+}: {
+  price: number;
+  usesPerMonth: number;
+  lifespanMonths: number;
+  budget: number | null;
+  onOpenSettings: () => void;
+}) {
+  const totalUses = Math.max(1, Math.round(usesPerMonth * lifespanMonths));
+  const perUse = price / totalUses;
+  const ratio = budget ? price / budget : null;
+
+  return (
+    <div className="grid gap-8 sm:grid-cols-2">
+      <div>
+        <p className="text-xs text-muted">每次使用成本</p>
+        <p className="mt-2 font-display text-4xl font-medium">
+          NT$ {perUse < 10 ? perUse.toFixed(1) : nt.format(perUse)}
+        </p>
+        <p className="mt-2 text-xs leading-relaxed text-muted">
+          預估每月 {usesPerMonth < 1 ? usesPerMonth.toFixed(1) : Math.round(usesPerMonth)} 次 × {lifespanMonths} 個月
+          ＝ 共約 {nt.format(totalUses)} 次
+        </p>
+      </div>
+      <div>
+        <p className="text-xs text-muted">佔每月規劃零用錢</p>
+        {ratio === null ? (
+          <p className="mt-3 text-xs leading-relaxed text-muted">
+            在{" "}
+            <button type="button" onClick={onOpenSettings} className="text-paper underline underline-offset-4">
+              櫃台設定
+            </button>{" "}
+            填入每月規劃零用錢，就能看到這筆錢佔了多少。
+          </p>
+        ) : (
+          <>
+            <p className="mt-2 font-display text-4xl font-medium">{Math.round(ratio * 100)}%</p>
+            <div className="relative mt-3 h-[3px] bg-line" aria-hidden>
+              <div className="h-full bg-paper" style={{ width: `${Math.min(100, ratio * 100)}%` }} />
+            </div>
+            <p className="mt-2 text-xs text-muted">
+              {ratio > 1
+                ? `等於 ${ratio.toFixed(1)} 個月的零用錢`
+                : `買了之後，這個月的零用錢還剩 NT$ ${nt.format(budget! - price)}`}
+            </p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ── 冷靜期日曆 ── */
+const WEEKDAY = ["日", "一", "二", "三", "四", "五", "六"];
+
+export function formatDay(date: Date) {
+  return `${date.getMonth() + 1}/${date.getDate()}（${WEEKDAY[date.getDay()]}）`;
+}
+
+export function CooldownCalendar({ days }: { days: number }) {
+  if (days <= 0) {
+    return <p className="text-xs text-muted">不需要冷靜期，想好了就可以下單。</p>;
+  }
+  const decide = new Date();
+  decide.setDate(decide.getDate() + days);
+  const label = formatDay(decide);
+
+  return (
+    <div>
+      <ol className="flex flex-wrap gap-1.5" aria-label={`冷靜期 ${days} 天，${label} 開封`}>
+        {Array.from({ length: days }, (_, i) => {
+          const last = i === days - 1;
+          return (
+            <li
+              key={i}
+              aria-hidden
+              className={`grid size-7 place-items-center border font-display text-[10px] ${
+                last ? "border-paper bg-paper text-ink" : "border-line text-muted"
+              }`}
+            >
+              {i + 1}
+            </li>
+          );
+        })}
+      </ol>
+      <p className="mt-3 text-xs text-muted">
+        <span className="text-paper">{label}</span> 開封 · 到時候還想要，再買也不遲
+      </p>
+    </div>
+  );
+}
+
+/* ── 價格換算：這筆錢等於多少日常小東西 ── */
+const EQUIVALENTS = [
+  { unit: 60, label: "杯超商咖啡", Icon: IconCoffee },
+  { unit: 100, label: "個便當", Icon: IconBento },
+  { unit: 320, label: "張電影票", Icon: IconTicket },
+];
+
+function formatCount(n: number) {
+  if (n < 10) return n.toFixed(1).replace(/\.0$/, "");
+  return nt.format(n);
+}
+
+export function PriceEquivalents({ price }: { price: number }) {
+  if (!(price > 0)) {
+    return <p className="text-xs text-muted">輸入價格後，這裡會換算成日常花費。</p>;
+  }
+  return (
+    <ul className="space-y-2.5">
+      {EQUIVALENTS.map(({ unit, label, Icon }) => (
+        <li key={label} className="flex items-center gap-3 text-xs">
+          <Icon className="size-5 shrink-0 text-muted" />
+          <span className="font-display text-lg leading-none">{formatCount(price / unit)}</span>
+          <span className="text-muted">{label}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
