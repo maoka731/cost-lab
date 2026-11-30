@@ -222,8 +222,12 @@ export function Interview({
       <aside className="border border-line lg:sticky lg:top-6">
         <div className="relative grid aspect-[4/3] place-items-center overflow-hidden border-b border-line text-muted">
           {product.photo ? (
-            // eslint-disable-next-line @next/next/no-img-element -- 使用者上傳的 data URL
-            <img src={product.photo} alt={product.name} className="size-full object-cover" />
+                        <>
+              {/* eslint-disable-next-line @next/next/no-img-element -- 使用者上傳的 data URL */}
+              <img src={product.photo} alt="" aria-hidden className="absolute inset-0 size-full scale-125 object-cover opacity-40 blur-lg" />
+              {/* eslint-disable-next-line @next/next/no-img-element -- 使用者上傳的 data URL */}
+              <img src={product.photo} alt={product.name} className="absolute inset-0 size-full object-contain p-3" />
+            </>
           ) : (
             <IconBag className="size-14" />
           )}

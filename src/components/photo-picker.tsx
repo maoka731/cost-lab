@@ -59,7 +59,7 @@ export function PhotoPicker({
       >
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element -- 使用者上傳的 data URL
-          <img src={photo} alt="商品照片預覽" className="size-full object-cover" />
+          <img src={photo} alt="商品照片預覽" className="size-full object-contain" />
         ) : (
           <IconCamera className="size-6" />
         )}

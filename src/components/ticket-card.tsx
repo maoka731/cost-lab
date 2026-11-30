@@ -114,8 +114,13 @@ export function TicketCard({
       {/* 商品圖：照片或分類圖示 */}
       <div className={`relative mt-2 grid h-[38%] place-items-center overflow-hidden border ${s.iconBox}`}>
         {ticket.photo ? (
-          // eslint-disable-next-line @next/next/no-img-element -- 使用者上傳的 data URL
-          <img src={ticket.photo} alt="" className={`size-full object-cover ${s.photo}`} />
+                    <>
+            {/* 模糊底圖補滿留白，前景完整顯示商品 */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- 使用者上傳的 data URL */}
+            <img src={ticket.photo} alt="" aria-hidden className={`absolute inset-0 size-full scale-125 object-cover opacity-40 blur-md ${s.photo}`} />
+            {/* eslint-disable-next-line @next/next/no-img-element -- 使用者上傳的 data URL */}
+            <img src={ticket.photo} alt="" className={`absolute inset-0 size-full object-contain p-1 ${s.photo}`} />
+          </>
         ) : (
           <div className="flex flex-col items-center gap-1.5">
             <Icon className="size-11" />

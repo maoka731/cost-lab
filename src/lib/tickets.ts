@@ -6,6 +6,7 @@
 import { useSyncExternalStore } from "react";
 import { JUDGEMENTS, type Category, type DimScores, type JudgementType, type Tier } from "@/lib/wish";
 
+
 export type TicketStatus = "holding" | "bought" | "released";
 
 export interface Ticket {
@@ -26,6 +27,8 @@ export interface Ticket {
   lifespanMonths: number;
   status: TicketStatus;
   decidedAt: string | null;
+  /** 已移出寄物櫃（不顯示卡片，但金額保留在統計裡） */
+  archived?: boolean;
 }
 
 const DB_NAME = "costing-lab";
@@ -123,10 +126,61 @@ export async function decideTicket(ticket: Ticket, status: Exclude<TicketStatus,
   await put({ ...ticket, status, decidedAt: new Date().toISOString() });
 }
 
-export async function deleteTicket(id: string) {
-  await tx("readwrite", (s) => s.delete(id));
-  cache = (cache ?? []).filter((t) => t.id !== id);
-  emit();
+/**
+ * 移出寄物櫃：卡片不再顯示，但統計保留。
+ * 寄放中直接移出 = 放手（算進「阻止的衝動購物」）。
+ */
+export async function archiveTicket(ticket: Ticket) {
+  const decided = ticket.status === "holding"
+    ? { status: "released" as const, decidedAt: new Date().toISOString() }
+    : {};
+  await put({ ...ticket, ...decided, archived: true });
+}
+
+/* ── Dashboard 統計 ── */
+
+/** 一筆寄物單最後算在哪一類 */
+export type SpendKind = "wise" | "impulse" | "blocked";
+
+export function spendKind(t: Ticket): SpendKind | null {
+  if (t.status === "released") return "blocked";
+  if (t.status === "bought") return JUDGEMENTS[t.type].advice === "buy" ? "wise" : "impulse";
+  return null;
+}
+
+export const monthKey = (iso: string) => {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+};
+
+export interface MonthStats {
+  key: string;
+  wise: { amount: number; count: number };
+  impulse: { amount: number; count: number };
+  blocked: { amount: number; count: number };
+}
+
+export function statsByMonth(tickets: Ticket[], keys: string[]): MonthStats[] {
+  const empty = () => ({ amount: 0, count: 0 });
+  const map = new Map(keys.map((k) => [k, { key: k, wise: empty(), impulse: empty(), blocked: empty() }]));
+  for (const t of tickets) {
+    const kind = spendKind(t);
+    if (!kind || !t.decidedAt) continue;
+    const m = map.get(monthKey(t.decidedAt));
+    if (!m) continue;
+    m[kind].amount += t.price;
+    m[kind].count += 1;
+  }
+  return keys.map((k) => map.get(k)!);
+}
+
+/** 從某個月份往回推 n 個月的 key（含當月，舊到新） */
+export function recentMonths(fromKey: string, n: number) {
+  const [y, m] = fromKey.split("-").map(Number);
+  return Array.from({ length: n }, (_, i) => {
+    const d = new Date(y, m - 1 - (n - 1 - i), 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  });
 }
 
 export function isDue(ticket: Ticket, now = Date.now()) {

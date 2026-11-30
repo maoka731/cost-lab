@@ -22,7 +22,7 @@ import {
   DIM_ORDER,
   JUDGEMENTS,
   KEY_HEADER,
-  TIER_NAME,
+  type Advice,
   type ChatMessage,
   type Judgement,
   type WishResponse,
@@ -227,7 +227,7 @@ export function DesireLocker() {
 
       {/* ── 03 我的寄物櫃 ── */}
       <div ref={lockerRef} className="scroll-mt-6">
-        <MyLocker />
+        <MyLocker budget={settings.monthlyBudget} />
       </div>
 
       {/* ── 04 寄物單 + 櫃台 ── */}
@@ -545,18 +545,10 @@ function JudgementView({
           <h2 id="verdict-title" className="mt-2 font-display text-5xl font-medium tracking-wide sm:text-7xl">
             {meta.name}
           </h2>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          {/* 建議標籤：建議買 = 白色、寄放觀察 = 空心、建議放手 = 紅色 */}
+          <div className="mt-6 flex justify-center">
             <span
-              className={`border px-3 py-1 font-display text-sm tracking-[0.15em] ${
-                ssr ? "gold-text border-[var(--gold)]" : "border-paper"
-              }`}
-            >
-              {TIER_NAME[meta.tier]}
-            </span>
-            <span
-              className={`px-3 py-1 font-display text-sm tracking-[0.15em] ${
-                meta.advice === "buy" ? "bg-paper text-ink" : meta.advice === "hold" ? "border border-line" : "bg-accent text-paper"
-              }`}
+              className={`border px-4 py-1.5 font-display text-sm tracking-[0.2em] ${ADVICE_TAG[meta.advice]}`}
             >
               {ADVICE_LABEL[meta.advice]}
             </span>
@@ -662,6 +654,12 @@ function JudgementView({
     </>
   );
 }
+
+const ADVICE_TAG: Record<Advice, string> = {
+  buy: "border-paper bg-paper text-ink",
+  hold: "border-paper text-paper",
+  let_go: "border-accent bg-accent text-paper",
+};
 
 function Card({ no, title, children }: { no: string; title: string; children: React.ReactNode }) {
   return (
