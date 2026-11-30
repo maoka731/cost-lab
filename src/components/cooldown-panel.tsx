@@ -13,11 +13,11 @@ const COPY: Record<Advice, { title: string; body: (days: number) => string }> = 
     body: (d) => (d === 0 ? "不用等，想好了就可以下單。" : `給自己 ${d} 天比比價、確認一下規格再下單。`),
   },
   hold: {
-    title: "寄物所幫你暫封囉！",
+    title: "寄物所開給你的封存單建議：",
     body: (d) => `先封存 ${d} 天。等到開封日你還想買，再說。`,
   },
   let_go: {
-    title: "寄物所幫你封存了！",
+    title: "寄物所開給你的封存單建議：",
     body: (d) => `${d} 天後再回來看看，說不定你已經忘了它。`,
   },
 };

@@ -2,9 +2,10 @@
 
 import { useRef, useState } from "react";
 import { IconCamera } from "@/components/illustrations";
+import { PhotoCropper } from "@/components/photo-cropper";
 import { compressPhoto } from "@/lib/tickets";
 
-// 商品照片：選檔後立即壓縮成小尺寸 JPEG（data URL）
+// 商品照片：選檔後先開裁切視窗，完成後存成小尺寸 JPEG（data URL）
 export function PhotoPicker({
   id,
   photo,
@@ -21,6 +22,9 @@ export function PhotoPicker({
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // 裁切用的原圖（較大尺寸），讓使用者之後可以重新調整
+  const [source, setSource] = useState<string | null>(null);
+  const [cropping, setCropping] = useState(false);
 
   async function handleFile(file: File | undefined) {
     if (!file) return;
@@ -31,7 +35,8 @@ export function PhotoPicker({
     setBusy(true);
     setError("");
     try {
-      onChange(await compressPhoto(file));
+      setSource(await compressPhoto(file, 1600));
+      setCropping(true);
     } catch {
       setError("這張圖片讀不到，換一張試試。");
     } finally {
@@ -74,9 +79,28 @@ export function PhotoPicker({
           <>
             <p>點圖片可以更換</p>
             {!disabled && (
-              <button type="button" onClick={() => onChange(null)} className="mt-1 underline underline-offset-4 hover:text-paper">
-                移除照片
-              </button>
+              <p className="mt-1 flex flex-wrap gap-x-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!source) setSource(photo);
+                    setCropping(true);
+                  }}
+                  className="underline underline-offset-4 hover:text-paper"
+                >
+                  調整裁切
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSource(null);
+                    onChange(null);
+                  }}
+                  className="underline underline-offset-4 hover:text-paper"
+                >
+                  移除照片
+                </button>
+              </p>
             )}
           </>
         ) : (
@@ -86,6 +110,16 @@ export function PhotoPicker({
           </p>
         )}
       </div>
+
+      <PhotoCropper
+        open={cropping}
+        src={source}
+        onCancel={() => setCropping(false)}
+        onDone={(cropped) => {
+          onChange(cropped);
+          setCropping(false);
+        }}
+      />
     </div>
   );
 }
