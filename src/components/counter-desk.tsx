@@ -2,7 +2,7 @@
 
 // 櫃台：API Key、模型與每月規劃零用錢的設定入口
 import type { OpenAISettings } from "@/lib/use-openai-settings";
-import { MODELS } from "@/lib/wish";
+import { MODELS, checkKeyFormat } from "@/lib/wish";
 
 const nt = new Intl.NumberFormat("zh-TW");
 
@@ -74,7 +74,9 @@ function CounterIllustration({ hasKey, hasBudget }: { hasKey: boolean; hasBudget
 }
 
 export function CounterDesk({ settings, onOpen }: { settings: OpenAISettings; onOpen: () => void }) {
-  const hasKey = settings.apiKey.length > 0;
+  // 格式不對的金鑰當作沒放：不顯示「已放上 ✓」，改成提醒
+  const badKey = settings.apiKey.length > 0 && checkKeyFormat(settings.apiKey) !== null;
+  const hasKey = settings.apiKey.length > 0 && !badKey;
   const model = MODELS.find((m) => m.id === settings.model) ?? MODELS[0];
 
   return (
@@ -83,7 +85,7 @@ export function CounterDesk({ settings, onOpen }: { settings: OpenAISettings; on
         <p className="font-display text-xs tracking-[0.3em] text-muted uppercase">Counter</p>
         {!hasKey && (
           <span className="animate-pulse bg-accent px-1.5 py-0.5 font-display text-[10px] tracking-[0.15em]">
-            先放上鑰匙
+            {badKey ? "鑰匙有問題" : "先放上鑰匙"}
           </span>
         )}
       </div>
@@ -101,7 +103,7 @@ export function CounterDesk({ settings, onOpen }: { settings: OpenAISettings; on
 
       <dl className="mt-5 divide-y divide-line-soft text-xs">
         <Row label="鑰匙（API Key）">
-          {hasKey ? <span>已放上 ✓</span> : <span className="text-accent">尚未放上</span>}
+          {hasKey ? <span>已放上 ✓</span> : <span className="text-accent">{badKey ? "格式不對" : "尚未放上"}</span>}
         </Row>
         <Row label="分析模型">
           {model.label}
@@ -119,7 +121,7 @@ export function CounterDesk({ settings, onOpen }: { settings: OpenAISettings; on
           hasKey ? "border border-paper/60 hover:border-paper hover:bg-paper/10" : "bg-accent text-paper hover:bg-accent/85"
         }`}
       >
-        {hasKey ? "調整櫃台設定" : "放上鑰匙"} <span aria-hidden>→</span>
+        {hasKey ? "調整櫃台設定" : badKey ? "重新放上鑰匙" : "放上鑰匙"} <span aria-hidden>→</span>
       </button>
     </div>
   );
@@ -136,7 +138,8 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 /* 手機／平板用的精簡櫃台列：放在寄物單表單上方，只佔一行 */
 export function CounterStrip({ settings, onOpen }: { settings: OpenAISettings; onOpen: () => void }) {
-  const hasKey = settings.apiKey.length > 0;
+  const badKey = settings.apiKey.length > 0 && checkKeyFormat(settings.apiKey) !== null;
+  const hasKey = settings.apiKey.length > 0 && !badKey;
   const model = MODELS.find((m) => m.id === settings.model) ?? MODELS[0];
 
   return (
@@ -167,7 +170,7 @@ export function CounterStrip({ settings, onOpen }: { settings: OpenAISettings; o
               {settings.monthlyBudget ? ` · 零用錢 NT$ ${nt.format(settings.monthlyBudget)}` : ""}
             </>
           ) : (
-            "第一次使用？先放上你的 OpenAI 鑰匙"
+            badKey ? "放上的鑰匙格式不對，請重新貼上 OpenAI API Key" : "第一次使用？先放上你的 OpenAI 鑰匙"
           )}
         </p>
       </div>
@@ -178,7 +181,7 @@ export function CounterStrip({ settings, onOpen }: { settings: OpenAISettings; o
           hasKey ? "border border-line hover:border-paper" : "bg-accent text-paper hover:bg-accent/85"
         }`}
       >
-        {hasKey ? "設定" : "放上鑰匙"}
+        {hasKey ? "設定" : badKey ? "重新放上" : "放上鑰匙"}
       </button>
     </div>
   );

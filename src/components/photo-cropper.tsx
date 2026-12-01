@@ -34,7 +34,11 @@ export function PhotoCropper({ open, src, onCancel, onDone }: Props) {
   return (
     <dialog
       ref={ref}
-      onClose={onCancel}
+      onClose={(e) => {
+        // 不讓關閉事件傳到外層的寄物單視窗
+        e.stopPropagation();
+        if (e.target === e.currentTarget) onCancel();
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onCancel();
       }}

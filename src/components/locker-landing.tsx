@@ -13,10 +13,10 @@ import { DIM_LABEL, DIM_ORDER } from "@/lib/wish";
 const nt = new Intl.NumberFormat("zh-TW");
 
 const STEPS = [
-  { no: "01", title: "寄放", desc: "寫下想買的東西、價格和一句理由。" },
+  { no: "01", title: "估價", desc: "到估價櫃檯寫下想買的東西、價格和兩三句理由。" },
   { no: "02", title: "對話", desc: "櫃台問你幾個問題，照直覺回答就好。" },
-  { no: "03", title: "判定", desc: "四個面向的分數、建議與冷靜期。" },
-  { no: "04", title: "開封", desc: "冷靜期到了，再決定買或放手。" },
+  { no: "03", title: "估價結果", desc: "四個面向的分數、CP 值、建議與冷靜期。" },
+  { no: "04", title: "開寄物單", desc: "決定要不要寄放，冷靜期到了再決定買或放手。" },
 ];
 
 export function LockerLanding() {
@@ -33,7 +33,7 @@ export function LockerLanding() {
             </span>
           </h1>
           <p className="mt-6 max-w-xl text-sm leading-7 text-muted">
-            想買什麼，先寄放在這裡。寫下商品、價格和理由，櫃台會跟你聊幾句，再從四個面向給你一張寄物所判定。
+            想買什麼，先來幫欲望估個價。寫下商品、價格和理由，櫃台會跟你聊幾句，從四個面向估出它值不值得；想冷靜一下的，就開一張寄物單寄放在這裡。
           </p>
 
           <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -41,7 +41,7 @@ export function LockerLanding() {
               href="/locker/check-in"
               className="group inline-flex items-center justify-center gap-3 bg-paper px-8 py-4 font-display text-base tracking-[0.2em] text-ink transition-colors hover:bg-accent hover:text-paper"
             >
-              前往寄物
+              前往估價
               <span aria-hidden className="transition-transform group-hover:translate-x-1">
                 →
               </span>
@@ -99,7 +99,7 @@ export function LockerLanding() {
         <Reveal className="text-center">
           <p className="font-display text-xs tracking-[0.3em] text-muted uppercase">How we judge</p>
           <h2 id="dims-title" className="mt-3 font-display text-3xl font-medium tracking-wide sm:text-5xl">
-            寄物所會從四個面向判定
+            估價櫃檯會從四個面向分析
           </h2>
         </Reveal>
         <ul className="mt-12 grid border-y border-line-soft sm:grid-cols-2 lg:grid-cols-4">
@@ -138,15 +138,15 @@ export function LockerLanding() {
       <section className="mt-20 border border-paper px-6 py-16 text-center sm:py-20">
         <Reveal>
           <p className="font-display text-xs tracking-[0.3em] text-muted uppercase">Want something?</p>
-          <h2 className="mt-3 font-display text-3xl font-medium tracking-wide sm:text-4xl">想買什麼？先寄放吧。</h2>
+          <h2 className="mt-3 font-display text-3xl font-medium tracking-wide sm:text-4xl">想買什麼？先來估個價吧。</h2>
           <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-muted">
-            花一分鐘跟櫃台聊聊，冷靜期到了再決定。被你放手的每一筆，都會記在寄物櫃裡。
+            花一分鐘跟估價櫃檯聊聊，看看這個欲望值多少。想冷靜的就開寄物單寄放，被你放手的每一筆，都會記在寄物櫃裡。
           </p>
           <Link
             href="/locker/check-in"
             className="mt-8 inline-flex items-center gap-3 bg-paper px-8 py-4 font-display text-base tracking-[0.2em] text-ink transition-colors hover:bg-accent hover:text-paper"
           >
-            前往寄物 <span aria-hidden>→</span>
+            前往估價 <span aria-hidden>→</span>
           </Link>
         </Reveal>
       </section>

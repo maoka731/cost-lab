@@ -34,7 +34,10 @@ export function TicketReveal({ open, draft, onPhotoChange, onConfirm, onClose }:
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      // 只處理自己的關閉事件：裡面的照片裁切視窗關閉時，事件會往上傳到這裡
+      onClose={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       aria-labelledby="reveal-title"
       className="m-auto max-h-[100dvh] w-full max-w-md overflow-y-auto border border-line bg-ink p-0 text-paper backdrop:bg-black/75"
     >
@@ -106,7 +109,7 @@ function RevealContent({
 
       <div className="mt-8 flex w-full items-center justify-between">
         <button type="button" onClick={onClose} className="text-xs text-muted hover:text-paper">
-          先不要
+          再想想
         </button>
         <button
           type="button"

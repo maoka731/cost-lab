@@ -4,7 +4,8 @@
 // 之後接上資料庫時，只要替換這個檔案的讀寫函式即可。
 
 import { useSyncExternalStore } from "react";
-import { JUDGEMENTS, type Category, type DimScores, type JudgementType, type Tier } from "@/lib/wish";
+import { tx } from "@/lib/db";
+import { JUDGEMENTS, type Category, type DimScores, type Judgement, type JudgementType, type Tier } from "@/lib/wish";
 
 
 export type TicketStatus = "holding" | "bought" | "released";
@@ -29,34 +30,20 @@ export interface Ticket {
   decidedAt: string | null;
   /** 已移出寄物櫃（不顯示卡片，但金額保留在統計裡） */
   archived?: boolean;
+  /** 開單時的估價分析結果（舊版寄物單沒有） */
+  analysis?: TicketAnalysis;
 }
 
-const DB_NAME = "costing-lab";
-const STORE = "tickets";
-
-function openDb(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => {
-      req.result.createObjectStore(STORE, { keyPath: "id" });
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-}
-
-async function tx<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const req = run(db.transaction(STORE, mode).objectStore(STORE));
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
+export interface TicketAnalysis {
+  /** 對應的估價紀錄 */
+  appraisalId: string | null;
+  /** 使用者當時寫的購買理由 */
+  reason: string;
+  judgement: Judgement;
 }
 
 /* ── 記憶體快取 + 訂閱，讓元件用 useSyncExternalStore 讀取 ── */
 let cache: Ticket[] | null = null;
-let loading = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
@@ -64,20 +51,29 @@ function sortTickets(list: Ticket[]) {
   return [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-function load() {
-  if (loading || cache) return;
-  loading = true;
-  tx<Ticket[]>("readonly", (s) => s.getAll())
+let pending: Promise<Ticket[]> | null = null;
+
+/** 讀取全部資料到快取（只讀一次）；寫入前也會先確保載入完成，避免快取只剩新的一筆 */
+function ensureLoaded(): Promise<Ticket[]> {
+  if (cache) return Promise.resolve(cache);
+  pending ??= tx<Ticket[]>("tickets", "readonly", (s) => s.getAll())
     .then((list) => {
       cache = sortTickets(list);
+      return cache;
     })
     .catch(() => {
       cache = [];
+      return cache;
     })
     .finally(() => {
-      loading = false;
+      pending = null;
       emit();
     });
+  return pending;
+}
+
+function load() {
+  void ensureLoaded();
 }
 
 function subscribe(listener: () => void) {
@@ -96,8 +92,9 @@ export function useTickets() {
 }
 
 async function put(ticket: Ticket) {
-  await tx("readwrite", (s) => s.put(ticket));
-  cache = sortTickets([...(cache ?? []).filter((t) => t.id !== ticket.id), ticket]);
+  const list = await ensureLoaded();
+  await tx("tickets", "readwrite", (s) => s.put(ticket));
+  cache = sortTickets([...list.filter((t) => t.id !== ticket.id), ticket]);
   emit();
 }
 
@@ -107,7 +104,7 @@ export async function createTicket(
   const now = new Date();
   const due = new Date(now);
   due.setDate(due.getDate() + input.cooldownDays);
-  const no = Math.max(0, ...(cache ?? []).map((t) => t.no)) + 1;
+  const no = Math.max(0, ...(await ensureLoaded()).map((t) => t.no)) + 1;
   const ticket: Ticket = {
     ...input,
     id: crypto.randomUUID(),

@@ -114,7 +114,7 @@ export function SiteHeader() {
               href="/locker/check-in"
               className="border border-paper px-2.5 py-1.5 font-display text-xs tracking-[0.1em] whitespace-nowrap sm:px-3 sm:tracking-[0.15em] transition-colors hover:bg-paper hover:text-ink"
             >
-              前往寄物
+              前往估價
             </Link>
           )}
         </div>

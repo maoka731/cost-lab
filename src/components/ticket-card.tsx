@@ -4,7 +4,7 @@
 import { RadarChart } from "@/components/charts";
 import { CATEGORY_ICON } from "@/components/illustrations";
 import type { Ticket } from "@/lib/tickets";
-import { CATEGORIES, JUDGEMENTS, TIER_NAME, type Tier } from "@/lib/wish";
+import { CATEGORIES, JUDGEMENTS, TIER_NAME, TIER_STARS, type Tier } from "@/lib/wish";
 
 export type TicketFaceData = Pick<
   Ticket,
@@ -12,7 +12,7 @@ export type TicketFaceData = Pick<
 > &
   Partial<Pick<Ticket, "no" | "createdAt" | "dueAt" | "status">>;
 
-const STARS: Record<Tier, number> = { SSR: 5, SR: 4, R: 2, N: 1 };
+const STARS = TIER_STARS;
 
 const TIER_STYLE: Record<
   Tier,

@@ -19,14 +19,16 @@
 ## 頁面
 - `/` 目前**暫時導向** `/locker`（`next.config.ts` 的 `redirects`，要恢復首頁時移除那段）。`src/app/page.tsx` 仍是 create-next-app 範本。
 - `/locker` 介紹頁（landing、FAQ）
-- `/locker/check-in` 寄物單：填商品、照片（可裁切）、理由 → 與 AI 對話 → 判定
-- `/locker/my` 我的寄物櫃：寄放中的東西、到期決定、每月花費／欲望金額 dashboard
+- `/locker/check-in` 估價櫃檯：填商品、照片（可裁切）、理由 → 與 AI 對話 → 估價分析結果 → 決定要不要開寄物單
+- `/locker/my` 我的寄物櫃：寄物單（點卡片看當時的估價分析）、到期決定、每月花費／欲望金額 dashboard、估價紀錄
 - 頁面清單集中在 `src/lib/nav.ts`（header 下拉、footer、分頁共用）。
 
 ## 重要檔案
 - `src/app/wish/route.ts`：`POST /wish`，AI 對話 API。內含 system prompt（提問邏輯、評分規則）與 JSON schema，一輪回傳 `ask`（再追問）或 `conclude`（判定）。
 - `src/lib/wish.ts`：前後端共用的型別、模型清單、判定類型（`JUDGEMENTS`）、評分維度（necessity／utility／value／comfort）。不能放伺服器專用的東西。
-- `src/lib/tickets.ts`：寄物單資料，存在瀏覽器 **IndexedDB**（照片壓成 JPEG data URL 一起存）。之後接資料庫只要換這個檔案的讀寫函式。
+- `src/lib/db.ts`：瀏覽器 **IndexedDB**（`tickets`、`appraisals` 兩個 store，v2）。
+- `src/lib/tickets.ts`：寄物單資料（照片壓成 JPEG data URL 一起存，`analysis` 欄位保存開單時的估價分析）。
+- `src/lib/appraisals.ts`：估價紀錄，每次估價完成就存一筆，不論有沒有開寄物單。之後接資料庫只要換這兩個檔案的讀寫函式。
 - `src/lib/use-openai-settings.ts`：BYOK 設定（API key、模型、每月零用錢）存在 **localStorage**。
 - `src/components/`：各頁元件（`desire-locker`、`counter-desk`、`interview`、`ticket-*`、`my-locker*`、`charts`、`photo-cropper` 等）。
 

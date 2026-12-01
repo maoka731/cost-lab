@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { AppraisalDialog, recordFromTicket, type AppraisalRecord } from "@/components/appraisal-dialog";
 import { DESIRE_META, MonthlyBars, SPEND_META } from "@/components/charts";
 import { IconBag } from "@/components/illustrations";
 import { TicketCard } from "@/components/ticket-card";
@@ -32,6 +33,7 @@ function LockerContent({ tickets, budget }: { tickets: Ticket[]; budget: number 
   const [now] = useState(() => Date.now());
   const thisMonth = monthKey(new Date(now).toISOString());
   const [month, setMonth] = useState(thisMonth);
+  const [viewing, setViewing] = useState<AppraisalRecord | null>(null);
 
   if (tickets.length === 0) {
     return (
@@ -179,7 +181,10 @@ function LockerContent({ tickets, budget }: { tickets: Ticket[]; budget: number 
 
       {/* 寄物單 */}
       <div className="flex flex-wrap items-baseline justify-between gap-2 px-5 pt-6 sm:px-6">
-        <p className="font-display text-sm tracking-[0.2em]">櫃子裡的寄物單</p>
+        <div>
+          <p className="font-display text-sm tracking-[0.2em]">櫃子裡的寄物單</p>
+          <p className="mt-1 text-[11px] text-muted">點卡片可以看當時的估價分析結果</p>
+        </div>
         <p className="text-xs text-muted">
           寄放中 {holding.length} 件
           {due.length > 0 && <span className="text-accent"> · {due.length} 件到期了</span>}
@@ -191,12 +196,24 @@ function LockerContent({ tickets, budget }: { tickets: Ticket[]; budget: number 
         <ul className="flex snap-x scroll-px-5 gap-6 overflow-x-auto px-5 py-6 sm:scroll-px-6 sm:px-6" aria-label="寄物單列表">
           {sorted.map((t) => (
             <li key={t.id} className="snap-start">
-              <TicketCard ticket={t} due={isDue(t, now)} />
+              <button
+                type="button"
+                onClick={() => setViewing(recordFromTicket(t))}
+                aria-label={`查看「${t.name}」的估價分析結果`}
+                className="group relative block text-left transition-transform hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
+              >
+                <TicketCard ticket={t} due={isDue(t, now)} />
+                <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-ink/90 py-1.5 text-center text-[11px] tracking-[0.15em] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                  查看估價分析 →
+                </span>
+              </button>
               <TicketActions ticket={t} now={now} />
             </li>
           ))}
         </ul>
       )}
+
+      <AppraisalDialog record={viewing} onClose={() => setViewing(null)} />
     </section>
   );
 }

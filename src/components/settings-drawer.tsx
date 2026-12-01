@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { OpenAISettings } from "@/lib/use-openai-settings";
-import { MODELS, isModelId, type ModelId } from "@/lib/wish";
+import { cleanApiKey, type OpenAISettings } from "@/lib/use-openai-settings";
+import { KEY_HEADER, MODELS, checkKeyFormat, isModelId, type ModelId } from "@/lib/wish";
 
 interface Props {
   open: boolean;
@@ -27,7 +27,9 @@ export function SettingsDrawer({ open, notice, settings, onSave, onClear, onClos
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      onClose={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -62,14 +64,48 @@ function SettingsForm({
   const [budget, setBudget] = useState(settings.monthlyBudget ? String(settings.monthlyBudget) : "");
   const current = MODELS.find((m) => m.id === model) ?? MODELS[0];
   const [reveal, setReveal] = useState(false);
+  const [keyError, setKeyError] = useState("");
+  const [checking, setChecking] = useState(false);
+
+  async function handleSubmit() {
+    const b = Number(budget);
+    const next = { apiKey: cleanApiKey(apiKey), model, monthlyBudget: Number.isFinite(b) && b > 0 ? b : null };
+
+    // 1. 先看格式：不是 sk- 開頭、夾到中文或空白，直接提醒
+    const formatError = checkKeyFormat(apiKey);
+    if (formatError) {
+      setKeyError(formatError);
+      document.getElementById("api-key")?.focus();
+      return;
+    }
+
+    // 2. 換了新金鑰就向 OpenAI 確認一次（不產生費用）
+    if (next.apiKey && next.apiKey !== settings.apiKey) {
+      setChecking(true);
+      try {
+        const res = await fetch("/wish/verify", { method: "POST", headers: { [KEY_HEADER]: next.apiKey } });
+        const data: { status: "valid" | "invalid" | "unknown"; message?: string } = await res.json();
+        if (data.status === "invalid") {
+          setKeyError(data.message ?? "這把金鑰無效，請重新確認。");
+          document.getElementById("api-key")?.focus();
+          return;
+        }
+      } catch {
+        // 驗證服務連不上時不擋使用者，送出分析時仍會再檢查
+      } finally {
+        setChecking(false);
+      }
+    }
+
+    onSave(next);
+  }
 
   return (
     <form
       className="flex h-full flex-col"
       onSubmit={(e) => {
         e.preventDefault();
-        const b = Number(budget);
-        onSave({ apiKey: apiKey.trim(), model, monthlyBudget: Number.isFinite(b) && b > 0 ? b : null });
+        if (!checking) handleSubmit();
       }}
     >
       <div className="flex items-center justify-between border-b border-line">
@@ -97,12 +133,20 @@ function SettingsForm({
           <label htmlFor="api-key" className="block font-display text-xs tracking-[0.2em] text-muted uppercase">
             OpenAI API Key
           </label>
-          <div className="mt-2 flex items-end border-b border-line focus-within:border-paper">
+          <div
+            className={`mt-2 flex items-end border-b ${keyError ? "border-accent" : "border-line focus-within:border-paper"}`}
+          >
             <input
               id="api-key"
               type={reveal ? "text" : "password"}
               value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
+              onChange={(e) => {
+                setApiKey(e.target.value);
+                setKeyError("");
+              }}
+              onBlur={() => setKeyError(checkKeyFormat(apiKey) ?? "")}
+              aria-invalid={keyError ? true : undefined}
+              aria-describedby={keyError ? "api-key-error" : "api-key-hint"}
               placeholder="sk-..."
               autoComplete="off"
               spellCheck={false}
@@ -116,6 +160,16 @@ function SettingsForm({
               {reveal ? "隱藏" : "顯示"}
             </button>
           </div>
+          {keyError ? (
+            <p id="api-key-error" role="alert" className="mt-2 flex gap-2 text-xs leading-relaxed text-accent">
+              <span aria-hidden>!</span>
+              {keyError}
+            </p>
+          ) : (
+            <p id="api-key-hint" className="mt-2 text-xs leading-relaxed text-muted">
+              到 OpenAI 開發者平台的 API Keys 頁面建立，會以「sk-」開頭。
+            </p>
+          )}
         </div>
 
         <div>
@@ -184,6 +238,7 @@ function SettingsForm({
           onClick={() => {
             onClear();
             setApiKey("");
+            setKeyError("");
           }}
           className="text-xs text-muted underline-offset-4 hover:text-paper hover:underline"
         >
@@ -191,9 +246,10 @@ function SettingsForm({
         </button>
         <button
           type="submit"
-          className="border-b-2 border-accent px-1 pb-1 text-sm transition-colors hover:text-accent"
+          disabled={checking}
+          className="border-b-2 border-accent px-1 pb-1 text-sm transition-colors hover:text-accent disabled:cursor-wait disabled:opacity-60"
         >
-          儲存設定
+          {checking ? "確認金鑰中⋯" : "儲存設定"}
         </button>
       </div>
     </form>

@@ -142,7 +142,7 @@ export function Interview({
                 onClick={onShowResult}
                 className="border border-paper bg-ink px-5 py-2.5 font-display text-sm tracking-[0.2em] transition-colors hover:bg-paper hover:text-ink"
               >
-                看寄物所判定 ↓
+                看估價分析結果 ↓
               </button>
             </div>
           )}

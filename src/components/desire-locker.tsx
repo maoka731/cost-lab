@@ -8,11 +8,15 @@ import { CooldownPanel } from "@/components/cooldown-panel";
 import { CounterDesk, CounterStrip } from "@/components/counter-desk";
 import { DIM_ICON } from "@/components/illustrations";
 import { Interview, type Turn } from "@/components/interview";
+import { ADVICE_TAG } from "@/components/appraisal-dialog";
+import { ComparisonView } from "@/components/comparison-view";
+import { CpScore } from "@/components/cp-score";
 import { PhotoPicker } from "@/components/photo-picker";
 import { OutlineWord, Reveal } from "@/components/scroll-fx";
 import { SettingsDrawer } from "@/components/settings-drawer";
 import type { TicketFaceData } from "@/components/ticket-card";
 import { TicketReveal } from "@/components/ticket-reveal";
+import { linkTicket, saveAppraisal } from "@/lib/appraisals";
 import { createTicket } from "@/lib/tickets";
 import { useOpenAISettings } from "@/lib/use-openai-settings";
 import {
@@ -20,7 +24,7 @@ import {
   DIM_LABEL,
   JUDGEMENTS,
   KEY_HEADER,
-  type Advice,
+  checkKeyFormat,
   type ChatMessage,
   type Judgement,
   type WishResponse,
@@ -38,7 +42,8 @@ function toHistory(turns: Turn[]): ChatMessage[] {
 
 export function DesireLocker() {
   const { settings, save, clearKey } = useOpenAISettings();
-  const hasKey = settings.apiKey.length > 0;
+  const keyFormatError = settings.apiKey ? checkKeyFormat(settings.apiKey) : null;
+  const hasKey = settings.apiKey.length > 0 && !keyFormatError;
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsNotice, setSettingsNotice] = useState<string>();
@@ -58,6 +63,8 @@ export function DesireLocker() {
 
   const [revealOpen, setRevealOpen] = useState(false);
   const [ticketSaved, setTicketSaved] = useState(false);
+  // 這次估價存成的估價紀錄（開寄物單時會連結過去）
+  const appraisalId = useRef<string | null>(null);
 
   const interviewRef = useRef<HTMLElement>(null);
   const resultRef = useRef<HTMLElement>(null);
@@ -101,11 +108,23 @@ export function DesireLocker() {
         setTurns([...history, { role: "assistant", reply: turn.reply, question: "", quickReplies: [] }]);
         setJudgement(turn.judgement);
         setCooldownDays(turn.judgement.cooldown_days);
+        // 每次估價都存一筆紀錄，沒開寄物單也能回頭看
+        appraisalId.current = null;
+        saveAppraisal({ name, price: Number(price), reason, photo, judgement: turn.judgement })
+          .then((a) => {
+            appraisalId.current = a.id;
+          })
+          .catch(() => {});
         setPhase("done");
         setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 500);
       }
     } catch {
-      setError("網路連線失敗，請再試一次。");
+      // 真的離線才說網路問題；其他多半是請求在瀏覽器端就送不出去
+      setError(
+        typeof navigator !== "undefined" && !navigator.onLine
+          ? "網路連線失敗，請確認網路後再試一次。"
+          : "請求送不出去。請重新整理頁面再試；如果還是不行，請確認本機的開發伺服器有在執行。",
+      );
     } finally {
       setPending(false);
     }
@@ -114,7 +133,11 @@ export function DesireLocker() {
   function start(e: React.FormEvent) {
     e.preventDefault();
     if (!hasKey) {
-      openSettings("要先在櫃台放上你的 OpenAI API Key，才能請 AI 幫忙分析。");
+      openSettings(
+        keyFormatError
+          ? `櫃台上的鑰匙有問題：${keyFormatError}`
+          : "要先在櫃台放上你的 OpenAI API Key，才能請 AI 幫忙分析。",
+      );
       return;
     }
     setPhase("chat");
@@ -161,7 +184,8 @@ export function DesireLocker() {
 
   async function confirmTicket() {
     if (!judgement) return;
-    await createTicket({
+    const ticket = await createTicket({
+      analysis: { appraisalId: appraisalId.current, reason, judgement: { ...judgement, cooldown_days: cooldownDays } },
       name,
       price: priceNum,
       photo,
@@ -173,6 +197,7 @@ export function DesireLocker() {
       usesPerMonth: judgement.uses_per_month,
       lifespanMonths: judgement.lifespan_months,
     });
+    if (appraisalId.current) await linkTicket(appraisalId.current, ticket.id, photo).catch(() => {});
     setTicketSaved(true);
     setRevealOpen(false);
   }
@@ -180,9 +205,9 @@ export function DesireLocker() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 sm:px-8">
       <LockerPageHeader
-        title="寄物單"
-        en="Check-in"
-        desc={["寫下想買的東西，櫃台會跟你聊幾句，", "再給你一張寄物所判定。"]}
+        title="估價櫃檯"
+        en="Appraisal"
+        desc={["寫下想買的東西，櫃台會跟你聊幾句，", "幫你的欲望估個價。"]}
       />
 
       {/* 櫃台入口：手機／平板放在表單上方的精簡列，桌機放在表單右側 */}
@@ -192,12 +217,12 @@ export function DesireLocker() {
         </div>
       </div>
 
-      {/* ── 寄物單 + 櫃台 ── */}
+      {/* ── 估價單 + 櫃台 ── */}
       <section aria-labelledby="checkin-title" className="mt-8 grid gap-6 lg:mt-12 lg:grid-cols-[2fr_1fr] lg:items-start lg:gap-8">
         {/* 操作區：較深的底 + 實線框，跟說明文字區隔開 */}
         <form onSubmit={start} className="border border-line bg-ink-deep px-5 py-8 sm:px-10 sm:py-10">
           <header>
-            <p className="font-display text-xs tracking-[0.3em] text-accent uppercase">Step 01 · Check-in</p>
+            <p className="font-display text-xs tracking-[0.3em] text-accent uppercase">Step 01 · Appraisal</p>
             <h2 id="checkin-title" className="mt-2 font-display text-2xl font-medium tracking-wide sm:text-3xl">
               我想買的是⋯
             </h2>
@@ -236,15 +261,26 @@ export function DesireLocker() {
               </Field>
             </div>
 
-            <Field label="為什麼想買？" hint="一句話就好" htmlFor="reason">
+            <Field label="為什麼想買？" hint="2–3 句就夠" htmlFor="reason">
+              {/* 寫作提示：講清楚但不用寫成作文，櫃台少問幾題就能判斷 */}
+              <p id="reason-guide" className="-mt-0.5 mb-3 text-xs leading-6 text-muted">
+                可以提到：
+                {REASON_TIPS.map((tip, i) => (
+                  <span key={tip} className="whitespace-nowrap text-paper/80">
+                    {tip}
+                    {i < REASON_TIPS.length - 1 && "・"}
+                  </span>
+                ))}
+              </p>
               <textarea
                 id="reason"
                 required
                 maxLength={1000}
-                rows={3}
+                rows={4}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="例如：看到限時特價、朋友都在用"
+                aria-describedby="reason-guide"
+                placeholder="例如：現在的吹風機還能用，但吹完髮尾很乾。我幾乎每天吹頭，這款主打護髮，有便宜的但想買好一點。"
                 className={`${inputClass} resize-none leading-7`}
               />
               <span className="mt-1.5 block text-right text-[11px] text-muted">{reason.length} / 1000</span>
@@ -335,7 +371,7 @@ export function DesireLocker() {
         </section>
       )}
 
-      {/* ── 寄物所判定 ── */}
+      {/* ── 估價分析結果 ── */}
       {judgement && (
         <section
           ref={resultRef}
@@ -375,6 +411,8 @@ export function DesireLocker() {
     </div>
   );
 }
+
+const REASON_TIPS = ["用在哪裡", "多常用", "為什麼是這一款"];
 
 // 可輸入欄位：有底色的實框，一眼看得出「這裡可以填」
 const boxClass =
@@ -462,7 +500,7 @@ function JudgementView({
       <div className="relative">
         <Reveal className="text-center">
           <p className="font-display text-xs tracking-[0.3em] text-muted uppercase">Step 03 · Verdict</p>
-          <p className="mt-3 text-sm tracking-[0.3em] text-muted">寄物所判定</p>
+          <p className="mt-3 text-sm tracking-[0.3em] text-muted">估價分析結果</p>
           <h2 id="verdict-title" className="mt-2 font-display text-5xl font-medium tracking-wide sm:text-7xl">
             {meta.name}
           </h2>
@@ -503,7 +541,13 @@ function JudgementView({
             />
           </Card>
 
-          <Card no="03" title="對話中的線索">
+          {judgement.comparison && (
+            <Card no="03" title="商品比一比" aside={<CpScore tier={meta.tier} className="ml-auto" />}>
+              <ComparisonView comparison={judgement.comparison} />
+            </Card>
+          )}
+
+          <Card no={judgement.comparison ? "04" : "03"} title="對話中的線索">
             <ul className="space-y-4">
               {judgement.signals.map((s, i) => {
                 const Icon = DIM_ICON[s.dim];
@@ -522,7 +566,7 @@ function JudgementView({
             </ul>
           </Card>
 
-          <Card no="04" title="寄物所的建議">
+          <Card no={judgement.comparison ? "05" : "04"} title="寄物所的建議">
             <p className="text-sm leading-7">{judgement.advice}</p>
             <div className="mt-8 border-t border-line pt-8">
               <CooldownPanel days={days} aiDays={judgement.cooldown_days} advice={meta.advice} onChange={onDaysChange} />
@@ -551,8 +595,8 @@ function JudgementView({
                   <p className="font-display text-[11px] tracking-[0.3em] text-muted uppercase">New ticket</p>
                   <p className="max-w-sm text-sm leading-7 text-muted">
                     {meta.advice === "buy"
-                      ? "判定建議買。也可以把它寄放成一張寄物單，收藏這次的判定。"
-                      : `把它封存 ${days} 天，到了開封日再回來決定要不要買。`}
+                      ? "估價結果建議買。也可以幫它開一張寄物單，把這次的估價收進寄物櫃。"
+                      : `幫這個欲望開一張寄物單，封存 ${days} 天，到了開封日再回來決定要不要買。`}
                   </p>
                   <button
                     type="button"
@@ -575,19 +619,28 @@ function JudgementView({
   );
 }
 
-const ADVICE_TAG: Record<Advice, string> = {
-  buy: "border-paper bg-paper text-ink",
-  hold: "border-paper text-paper",
-  let_go: "border-accent bg-accent text-paper",
-};
 
-function Card({ no, title, children }: { no: string; title: string; children: React.ReactNode }) {
+function Card({
+  no,
+  title,
+  aside,
+  children,
+}: {
+  no: string;
+  title: string;
+  /** 標題列右側的補充資訊，例如 CP 值分數 */
+  aside?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
     <Reveal>
       <article className="border border-line p-6 sm:p-8">
-        <header className="flex items-baseline gap-4">
-          <span className="font-display text-3xl text-muted">{no}</span>
-          <h3 className="font-display text-lg tracking-[0.15em]">{title}</h3>
+        <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3">
+          <div className="flex items-baseline gap-4 self-start">
+            <span className="font-display text-3xl text-muted">{no}</span>
+            <h3 className="font-display text-lg tracking-[0.15em]">{title}</h3>
+          </div>
+          {aside}
         </header>
         <div className="mt-6">{children}</div>
       </article>

@@ -12,6 +12,14 @@ export interface OpenAISettings {
 
 const CHANGE_EVENT = "costing-lab:storage-change";
 
+/**
+ * 清掉金鑰裡的空白、換行、全形字與看不見的字元（例如從網頁或文件複製時夾帶的零寬空格）。
+ * HTTP header 只能放 ASCII，夾到這些字元時瀏覽器會在送出前直接失敗。
+ */
+export function cleanApiKey(key: string) {
+  return key.replace(/[^\x21-\x7E]/g, "");
+}
+
 function subscribe(onChange: () => void) {
   window.addEventListener("storage", onChange);
   window.addEventListener(CHANGE_EVENT, onChange);
@@ -45,7 +53,7 @@ export function useOpenAISettings() {
       const parsed = raw ? JSON.parse(raw) : {};
       const budget = Number(parsed.monthlyBudget);
       return {
-        apiKey: typeof parsed.apiKey === "string" ? parsed.apiKey : "",
+        apiKey: typeof parsed.apiKey === "string" ? cleanApiKey(parsed.apiKey) : "",
         // 舊版存的模型若已不在選單中，改回預設
         model: isModelId(parsed.model) ? parsed.model : DEFAULT_MODEL,
         monthlyBudget: Number.isFinite(budget) && budget > 0 ? budget : null,
@@ -56,7 +64,7 @@ export function useOpenAISettings() {
   }, [raw]);
 
   const save = useCallback((next: OpenAISettings) => {
-    writeLocal(SETTINGS_STORAGE_KEY, JSON.stringify(next));
+    writeLocal(SETTINGS_STORAGE_KEY, JSON.stringify({ ...next, apiKey: cleanApiKey(next.apiKey) }));
   }, []);
 
   const clearKey = useCallback(() => {
